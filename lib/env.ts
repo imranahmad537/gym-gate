@@ -10,6 +10,8 @@ const schema = z.object({
 });
 
 type Env = z.infer<typeof schema>;
+// On Vercel, fall back to the project's production domain so the first deploy works before APP_URL is set.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
 let cached: Env | null = null;
 
 /** Validated server environment. Throws a readable error on first use if misconfigured. */
@@ -19,7 +21,7 @@ export function env(): Env {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-    APP_URL: process.env.APP_URL || undefined,
+    APP_URL: process.env.APP_URL || vercelUrl || undefined,
     APP_SECRET: process.env.APP_SECRET,
   });
   if (!parsed.success) {

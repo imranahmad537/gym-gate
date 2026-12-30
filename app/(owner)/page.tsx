@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, Dumbbell, Grid3x3, MessageCircle, Plus, Smartphone, UserRound } from 'lucide-react';
+import { ChevronRight, Grid3x3, MessageCircle, Plus, Smartphone, UserRound } from 'lucide-react';
 import { Card, CardHeader, Row } from '@/components/ui/card';
 import { Avatar } from '@/components/ui/avatar';
 import { ButtonLink } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { addDays, firstOfMonth, formatLongDay, formatMonth, formatTime, lastOfMo
 import { formatRs } from '@/lib/money';
 import { compareByUrgency, isValid, owes, type FeeStatus } from '@/lib/status';
 import { reminderLink } from '@/lib/whatsapp';
+import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 import type { CheckinMethod } from '@/lib/types';
 
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
       <header className="flex items-center justify-between gap-3 pt-4 pb-2 md:pt-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="bg-primary flex size-10 shrink-0 items-center justify-center rounded-xl text-on-primary md:hidden">
-            <Dumbbell className="size-[22px]" aria-hidden />
+            <LogoMark className="size-[26px]" />
           </span>
           <div className="min-w-0">
             <h1 className="truncate text-[17px] leading-tight font-extrabold md:text-[26px]">

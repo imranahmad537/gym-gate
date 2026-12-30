@@ -1,9 +1,10 @@
-import { CircleCheck, Clock, Dumbbell, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Clock, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatDate, formatMonth, formatTime, monthKey, todayInTz } from '@/lib/dates';
 import { formatRs } from '@/lib/money';
 import { firstName } from '@/lib/whatsapp';
 import type { CheckinResult } from '@/lib/types';
+import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 
 export function PhoneShell({ gymName, children }: { gymName?: string | null; children: ReactNode }) {
@@ -11,7 +12,7 @@ export function PhoneShell({ gymName, children }: { gymName?: string | null; chi
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <header className="flex h-16 shrink-0 items-center gap-2.5 px-5">
         <span className="bg-primary flex size-9 items-center justify-center rounded-[11px] text-on-primary">
-          <Dumbbell className="size-5" aria-hidden />
+          <LogoMark className="size-6" />
         </span>
         <span className="text-base font-extrabold">{gymName || m.app.name}</span>
       </header>

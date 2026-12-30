@@ -1,4 +1,4 @@
-import { Dumbbell } from 'lucide-react';
+import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-3 px-1">
         <span className="bg-primary text-on-primary flex size-12 shrink-0 items-center justify-center rounded-full">
-          <Dumbbell className="size-6" aria-hidden />
+          <LogoMark className="size-7" />
         </span>
         <span className="min-w-0">
           <span className="block text-xl font-bold tracking-[-0.02em]">{m.app.name}</span>

@@ -370,6 +370,8 @@ export const en = {
     already: 'Already checked in today',
     notFound: 'No member found',
     notFoundLine1: 'Check the number and try again',
+    notFoundOffline: 'This tablet is offline, so new members may not show yet',
+    checking: 'Looking you up…',
     notFoundLine2: 'Or ask at the front desk',
     digits: (d: string) => `Digits ${d}`,
     backIn: (via: string, s: number) => `${via} · Back to QR in ${s}s`,

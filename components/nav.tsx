@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChartColumn, Dumbbell, LayoutDashboard, ScanLine, SlidersHorizontal, Users } from 'lucide-react';
+import { ChartColumn, LayoutDashboard, ScanLine, SlidersHorizontal, Users } from 'lucide-react';
+import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 
 const ITEMS = [
@@ -59,7 +60,7 @@ export function SideNav({ gymName }: { gymName: string }) {
     <aside className="border-line bg-surface sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1.5 border-r px-3.5 py-5 md:flex">
       <div className="flex items-center gap-2.5 px-2 pb-4">
         <span className="bg-primary text-on-primary flex size-[42px] items-center justify-center rounded-xl">
-          <Dumbbell className="size-[22px]" aria-hidden />
+          <LogoMark className="size-[26px]" />
         </span>
         <span className="min-w-0">
           <span className="block text-lg font-extrabold">{m.app.name}</span>

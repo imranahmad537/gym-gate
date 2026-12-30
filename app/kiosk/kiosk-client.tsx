@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { CircleCheck, Clock, Dumbbell, Maximize, ShieldCheck, Smartphone, TriangleAlert, X } from 'lucide-react';
+import { CircleCheck, Clock, Maximize, ShieldCheck, Smartphone, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCheckinResult } from '@/lib/checkin-result';
 import { formatShortDate, formatTime, todayInTz } from '@/lib/dates';
@@ -12,9 +12,10 @@ import { getBrowserClient } from '@/lib/supabase/browser';
 import { firstName } from '@/lib/whatsapp';
 import type { CheckinResult, KioskMember } from '@/lib/types';
 import type { KioskState } from '@/lib/kiosk-snapshot';
+import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 
-type Display = { id: string; kind: 'result'; result: CheckinResult } | { id: string; kind: 'notfound'; digits: string };
+type Display = { id: string; kind: 'result'; result: CheckinResult } | { id: string; kind: 'notfound'; digits: string; offline?: boolean };
 type QueueItem = { clientId: string; memberId: string; at: string };
 
 const REPEAT_MS = 3 * 60 * 60 * 1000;
@@ -144,6 +145,8 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
   const [pending, setPending] = useState(0);
   const [online, setOnline] = useState(true);
   const flushing = useRef(false);
+  // Set once refreshMembers exists (it is defined further down).
+  const refreshRef = useRef<() => void>(() => {});
 
   const flush = useCallback(async () => {
     if (flushing.current) return;
@@ -162,12 +165,14 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { results: { clientId: string; ok: boolean }[] };
+      const data = (await res.json()) as { results: { clientId: string; ok: boolean; error?: string }[] };
       const done = new Set(data.results.filter((r) => r.ok).map((r) => r.clientId));
       const rest = readQueue(queueKey).filter((q) => !done.has(q.clientId));
       writeQueue(queueKey, rest);
       setPending(rest.length);
       setOnline(true);
+      // The server rejected a member this tablet still lists (removed or archived): reload the list so it stops matching.
+      if (data.results.some((r) => r.error === 'member_not_found' || r.error === 'archived')) refreshRef.current();
     } catch {
       setOnline(false);
     } finally {
@@ -192,30 +197,45 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
   }, [flush]);
 
   // ---------------------------------------------------------------- refresh member list
-  const lastRefresh = useRef(initial.serverTime);
+  // Tablet clock (Date.now) on both sides of the comparison; the page just loaded the list.
+  const lastRefresh = useRef(0);
+  const refreshing = useRef<Promise<KioskMember[] | null> | null>(null);
 
-  /** Reloads the member list. Returns the fresh list, or null when offline or the server failed. */
-  const refreshMembers = useCallback(async (): Promise<KioskMember[] | null> => {
+  /** Reloads the member list. Returns the fresh list, or null when offline, timed out or the server failed. */
+  const refreshMembers = useCallback((): Promise<KioskMember[] | null> => {
+    // Share one request between the timer, the keypad and the sync, instead of firing several at once.
+    if (refreshing.current) return refreshing.current;
     lastRefresh.current = Date.now();
-    try {
-      const res = await fetch('/api/kiosk/state', { cache: 'no-store' });
-      if (res.status === 401) {
-        window.location.reload();
+    const run = (async () => {
+      try {
+        const res = await fetch('/api/kiosk/state', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+        if (res.status === 401) {
+          window.location.reload();
+          return null;
+        }
+        if (!res.ok) return null;
+        const next = (await res.json()) as KioskState;
+        syncClock(next.serverTime);
+        const queued = readQueue(queueKey);
+        const members = next.members.map((x) => ({ ...x, visits: x.visits + queued.filter((q) => q.memberId === x.id).length }));
+        setState({ ...next, members });
+        setOnline(true);
+        return members;
+      } catch {
+        setOnline(false);
         return null;
+      } finally {
+        refreshing.current = null;
       }
-      if (!res.ok) return null;
-      const next = (await res.json()) as KioskState;
-      syncClock(next.serverTime);
-      const queued = readQueue(queueKey);
-      const members = next.members.map((x) => ({ ...x, visits: x.visits + queued.filter((q) => q.memberId === x.id).length }));
-      setState({ ...next, members });
-      setOnline(true);
-      return members;
-    } catch {
-      setOnline(false);
-      return null;
-    }
+    })();
+    refreshing.current = run;
+    return run;
   }, [queueKey, syncClock]);
+
+  useEffect(() => {
+    lastRefresh.current = Date.now();
+    refreshRef.current = () => void refreshMembers();
+  }, [refreshMembers]);
 
   useEffect(() => {
     const t = setInterval(() => void refreshMembers(), 5 * 60_000);
@@ -322,32 +342,50 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
     [flush, present, queueKey, setVisits, tz],
   );
 
+  // Bumped on every key press, so a lookup still waiting (timer or network) knows it was cancelled by Clear/Delete.
+  const lookupSeq = useRef(0);
+  const [checking, setChecking] = useState(false);
+
   const lookup = useCallback(
-    async (digits: string) => {
+    async (digits: string, seq: number) => {
+      if (seq !== lookupSeq.current) return;
       let matches = membersByLast4.get(digits) ?? [];
+      let listIsFresh = true;
       // Not in the list we have: the member may have been added after this tablet last loaded it.
       // Fetch a fresh list once before saying "not found" (at most every 15 seconds, so wrong guesses can't hammer the server).
-      if (matches.length === 0 && navigator.onLine && Date.now() - lastRefresh.current > 15_000) {
-        const fresh = await refreshMembers();
-        if (fresh) matches = fresh.filter((x) => x.last4 === digits);
+      if (matches.length === 0) {
+        if (refreshing.current || (navigator.onLine && Date.now() - lastRefresh.current > 15_000)) {
+          setChecking(true);
+          const fresh = await refreshMembers();
+          setChecking(false);
+          if (seq !== lookupSeq.current) return;
+          if (fresh) matches = fresh.filter((x) => x.last4 === digits);
+          else listIsFresh = false;
+        } else if (!navigator.onLine) {
+          listIsFresh = false;
+        }
       }
       if (matches.length === 1) keypadCheckin(matches[0]);
       else if (matches.length > 1) setPicks(matches);
       else {
         setEntry('');
-        present({ id: `nf-${Date.now()}`, kind: 'notfound', digits });
+        present({ id: `nf-${Date.now()}`, kind: 'notfound', digits, offline: !listIsFresh });
       }
     },
     [keypadCheckin, membersByLast4, present, refreshMembers],
   );
 
   const press = (k: (typeof KEYS)[number]) => {
-    if (k === 'clr') return setEntry('');
-    if (k === 'del') return setEntry((e) => e.slice(0, -1));
+    lookupSeq.current += 1;
+    if (k === 'clr' || k === 'del') {
+      setChecking(false);
+      return setEntry((e) => (k === 'clr' ? '' : e.slice(0, -1)));
+    }
     if (entry.length >= 4) return;
     const next = entry + k;
     setEntry(next);
-    if (next.length === 4) setTimeout(() => void lookup(next), 150);
+    const seq = lookupSeq.current;
+    if (next.length === 4) setTimeout(() => void lookup(next, seq), 150);
   };
 
   // ---------------------------------------------------------------- owner exit
@@ -500,7 +538,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
               className="flex min-h-12 cursor-default items-center gap-3 [-webkit-touch-callout:none]"
             >
               <span className="bg-primary text-on-primary flex size-11 items-center justify-center rounded-[13px]">
-                <Dumbbell className="size-6" aria-hidden />
+                <LogoMark className="size-7" />
               </span>
               <span className="text-[19px] font-extrabold">{state.gym.name}</span>
             </button>
@@ -551,7 +589,9 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
               <>
                 <div className="text-center">
                   <div className="text-2xl font-extrabold">{m.kiosk.noPhoneTitle}</div>
-                  <div className="text-muted mt-0.5 text-base font-semibold">{m.kiosk.noPhoneBody}</div>
+                  <div className="text-muted mt-0.5 text-base font-semibold" aria-live="polite">
+                    {checking ? m.kiosk.checking : m.kiosk.noPhoneBody}
+                  </div>
                 </div>
                 <div className="grid grid-cols-4 gap-2.5" aria-live="polite">
                   {[0, 1, 2, 3].map((i) => (
@@ -658,7 +698,7 @@ function ResultOverlay({ display, secondsBack, onDone }: { display: Display; sec
   if (display.kind === 'notfound') {
     return (
       <div role="alert" className="animate-slide-in bg-surface text-ink fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <span className="relative flex size-[200px] items-center justify-center rounded-full bg-[#4a5a51] text-7xl font-extrabold text-white">
+        <span className="relative flex size-[200px] items-center justify-center rounded-full bg-[#62626d] text-7xl font-extrabold text-white">
           ?
           <span className="bg-bad text-surface absolute right-1.5 bottom-1.5 flex size-16 items-center justify-center rounded-full">
             <X className="size-9" strokeWidth={3} aria-hidden />
@@ -666,7 +706,7 @@ function ResultOverlay({ display, secondsBack, onDone }: { display: Display; sec
         </span>
         <div className="text-2xl font-bold opacity-90">{m.kiosk.digits(display.digits)}</div>
         <div className="text-[clamp(40px,7vh,62px)] font-extrabold">{m.kiosk.notFound}</div>
-        <div className="text-[clamp(22px,3.6vh,30px)] font-bold">{m.kiosk.notFoundLine1}</div>
+        <div className="text-[clamp(22px,3.6vh,30px)] font-bold">{display.offline ? m.kiosk.notFoundOffline : m.kiosk.notFoundLine1}</div>
         <div className="text-[clamp(18px,2.8vh,23px)] font-semibold opacity-90">{m.kiosk.notFoundLine2}</div>
         <Footer secondsBack={secondsBack} via={m.checkinMethod.keypad} onDone={onDone} btn="bg-primary text-on-primary" />
       </div>

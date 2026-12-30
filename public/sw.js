@@ -1,6 +1,6 @@
 /* GymGate service worker: keeps the kiosk and member pass usable on weak or
    dropped connections. Owner pages are never cached (they hold private data). */
-const VERSION = 'gg-v1';
+const VERSION = 'gg-v2';
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const IMAGES = `${VERSION}-img`;
