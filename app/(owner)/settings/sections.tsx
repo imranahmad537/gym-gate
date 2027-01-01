@@ -7,6 +7,7 @@ import { Input, Label, Segmented, Toggle } from '@/components/ui/field';
 import { ConfirmSheet, Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 import { formatRs, groupDigits, parseAmount } from '@/lib/money';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import {
   changePinAction,
@@ -44,13 +45,16 @@ function Box({ children }: { children: ReactNode }) {
 function useSave() {
   const toast = useToast();
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<ActionResult>, okMsg: string = m.settings.saved, after?: () => void) =>
+  const run = (fn: () => Promise<ActionResult>, okMsg: string = m.settings.saved, after?: () => void, onFail?: () => void) =>
     start(async () => {
-      const res = await fn();
+      const res = await callAction(fn);
       if (res.ok) {
         toast.show(okMsg);
         after?.();
-      } else toast.error(res.error);
+      } else {
+        onFail?.();
+        toast.error(res.error);
+      }
     });
   return { pending, run };
 }
@@ -160,7 +164,7 @@ export function KioskSection({
   const { pending, run } = useSave();
   const update = (next: typeof s) => {
     setS(next);
-    run(() => updateKioskSettingsAction(next));
+    run(() => updateKioskSettingsAction(next), undefined, undefined, () => setS(s));
   };
 
   return (
@@ -291,7 +295,7 @@ export function SecuritySection({ settings }: { settings: { requirePasskey: bool
   const { pending, run } = useSave();
   const update = (next: typeof s) => {
     setS(next);
-    run(() => updateSecurityAction(next));
+    run(() => updateSecurityAction(next), undefined, undefined, () => setS(s));
   };
   return (
     <Section id="sc-h" title={m.settings.security}>

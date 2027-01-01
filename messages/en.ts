@@ -24,6 +24,7 @@ export const en = {
     seeAll: (n: number) => `See all ${n}`,
     days: (n: number) => `${n} ${plural(n, 'day', 'days')}`,
     somethingWrong: 'Something went wrong. Please try again.',
+    notConfirmed: 'Could not confirm this was saved. Check your connection and refresh before trying again.',
     offlineTryAgain: 'No internet. Check your connection and try again.',
   },
   nav: {
@@ -85,6 +86,7 @@ export const en = {
     signupClosed: 'New accounts are not open right now. Contact GymGate support.',
     linkInvalid: 'That link is invalid or has expired. If you just confirmed your email, sign in below.',
     resendConfirmation: 'Resend confirmation email',
+    emailNotSent: 'We could not send an email to this address. Please contact GymGate support.',
     invalidEmail: 'Enter a valid email.',
     weakPassword: 'Choose a stronger password. Avoid common words and mix in numbers or symbols.',
     samePassword: 'Your new password must be different from your current one.',
@@ -228,6 +230,7 @@ export const en = {
     saveChanges: 'Save changes',
     added: 'Member added',
     addedSub: (name: string, no: number) => `${name} · ID #${no}`,
+    addedNoLink: 'The activation link could not be created. Open the member and send it from Phone access.',
     addedBody: 'Send the activation link so they can check in by scanning the tablet QR with their phone.',
     sendActivation: 'Send activation link on WhatsApp',
     skip: 'Skip — will use keypad',

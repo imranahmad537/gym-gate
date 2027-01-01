@@ -7,6 +7,7 @@ import { Dot } from '@/components/ui/misc';
 import { STATUS_DOT } from '@/components/ui/status-badge';
 import { Page } from '@/components/page-header';
 import { getMembers, requireGym } from '@/lib/data';
+import { must } from '@/lib/supabase/server';
 import { addDays, firstOfMonth, formatLongDay, formatMonth, formatTime, lastOfMonth, monthKey, startOfDay, weekdayShort } from '@/lib/dates';
 import { formatRs } from '@/lib/money';
 import { compareByUrgency, isValid, owes, type FeeStatus } from '@/lib/status';
@@ -33,6 +34,9 @@ export default async function DashboardPage() {
     supabase.rpc('daily_checkins', { p_gym: gym.id, p_since: startOfDay(weekStart, tz).toISOString(), p_tz: tz }),
     supabase.from('device_requests').select('id, member_id, created_at').eq('status', 'pending').order('created_at', { ascending: false }),
   ]);
+
+  // Show the retry screen rather than wrong zeros when a query failed.
+  [todayRes, payRes, dailyRes, requestsRes].forEach(must);
 
   const byId = new Map(members.map((x) => [x.id, x]));
   const active = members.filter((x) => isValid(x.fee.status));

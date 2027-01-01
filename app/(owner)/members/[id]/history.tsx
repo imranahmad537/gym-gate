@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { ConfirmSheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import { deletePaymentAction, setArchivedAction } from '../../actions';
 
@@ -52,7 +53,7 @@ export function PaymentHistory({ items }: { items: HistoryItem[] }) {
         pending={pending}
         onConfirm={() =>
           startTransition(async () => {
-            const res = await deletePaymentAction(confirm!);
+            const res = await callAction(() => deletePaymentAction(confirm!));
             setConfirm(null);
             if (res.ok) toast.show(m.payment.undone);
             else toast.error(res.error);
@@ -70,7 +71,7 @@ export function ArchiveButton({ memberId, firstName, archived }: { memberId: str
 
   const toggle = () =>
     startTransition(async () => {
-      const res = await setArchivedAction(memberId, !archived);
+      const res = await callAction(() => setArchivedAction(memberId, !archived));
       setOpen(false);
       if (res.ok) toast.show(archived ? m.toast.restored : m.toast.archived);
       else toast.error(res.error);

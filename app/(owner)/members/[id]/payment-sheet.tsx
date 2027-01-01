@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/toast';
 import { addDays, formatDate, isDateString } from '@/lib/dates';
 import { formatRs, groupDigits, parseAmount } from '@/lib/money';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/lib/types';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import { deletePaymentAction, recordPaymentAction } from '../../actions';
 
@@ -73,7 +74,7 @@ function PaymentSheet({
   function save() {
     if (n <= 0) return;
     startTransition(async () => {
-      const res = await recordPaymentAction({ memberId: member.id, amount: n, method, paidOn, extend, planId: planId || null, note });
+      const res = await callAction(() => recordPaymentAction({ memberId: member.id, amount: n, method, paidOn, extend, planId: planId || null, note }));
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -83,7 +84,7 @@ function PaymentSheet({
         action: {
           label: m.payment.undo,
           onClick: async () => {
-            const undo = await deletePaymentAction(res.paymentId);
+            const undo = await callAction(() => deletePaymentAction(res.paymentId));
             if (undo.ok) toast.show(m.payment.undone);
             else toast.error(undo.error);
           },

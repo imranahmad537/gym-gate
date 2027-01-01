@@ -7,6 +7,7 @@ import { ButtonAnchor } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
 import { getPlans, requireGym, signPhoto } from '@/lib/data';
+import { must } from '@/lib/supabase/server';
 import { daysInMonth, firstOfMonth, formatDate, formatMonth, formatTime, dateInTz, monthKey, startOfDay, weekdayIndexMon0 } from '@/lib/dates';
 import { formatRs } from '@/lib/money';
 import { displayPhone } from '@/lib/phone';
@@ -24,7 +25,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { supabase, gym, today } = await requireGym();
   const tz = gym.timezone;
-  const { data } = await supabase.from('members').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('members').select('*').eq('id', id).maybeSingle();
+  // 22P02: the address holds something that is not an id.
+  if (error && error.code !== '22P02') throw error;
   if (!data) notFound();
   const member = data as Member;
   const month = monthKey(today);
@@ -41,6 +44,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       .gte('checked_at', startOfDay(firstOfMonth(month), tz).toISOString()),
     signPhoto(member.photo_path),
   ]);
+
+  [paymentsRes, deviceRes, requestRes, visitsRes].forEach(must);
 
   const plan = plans.find((p) => p.id === member.plan_id) ?? null;
   const fee = feeInfo(member.valid_till, today);

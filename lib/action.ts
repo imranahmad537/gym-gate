@@ -1,3 +1,4 @@
+import { unstable_rethrow } from 'next/navigation';
 import { m } from '@/messages';
 
 export type ActionResult<T extends object = object> = ({ ok: true } & T) | { ok: false; error: string; fields?: Record<string, string> };
@@ -16,6 +17,8 @@ const KNOWN: Record<string, string> = {
 
 /** Turns any thrown error into a safe, readable message. Logs the original. */
 export function toError(err: unknown): { ok: false; error: string } {
+  // redirect() works by throwing: let it through so an expired session goes to Sign in.
+  unstable_rethrow(err);
   if (err instanceof UserError) return { ok: false, error: err.message };
   const msg = err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String((err as { message: unknown }).message) : '';
   for (const [code, text] of Object.entries(KNOWN)) {

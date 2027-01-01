@@ -15,6 +15,11 @@ export function authErrorMessage(error: AuthErrorLike): string {
   if (code === 'weak_password' || /password.*(weak|pwned|known)/i.test(msg)) return m.auth.weakPassword;
   if (code === 'same_password') return m.auth.samePassword;
   if (code === 'signup_disabled' || /signups not allowed/i.test(msg)) return m.auth.signupClosed;
+  // Supabase's built-in mailer only delivers to the project's own team. Needs custom SMTP.
+  if (code === 'email_address_not_authorized' || /address not authorized|error sending .*email/i.test(msg)) {
+    console.error('[gymgate] email could not be sent: set up custom SMTP in Supabase', error);
+    return m.auth.emailNotSent;
+  }
   if (code === 'email_address_invalid' || code === 'validation_failed') return m.auth.invalidEmail;
   if (error?.status === 429 || code.startsWith('over_') || /rate limit|security purposes|too many/i.test(msg)) return m.auth.tooManyAttempts;
   if (/fetch failed|network|ECONN|ETIMEDOUT/i.test(msg)) return m.common.offlineTryAgain;

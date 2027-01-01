@@ -1,7 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
-import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { createAdminClient, createClient, must } from '@/lib/supabase/server';
 import { todayInTz } from '@/lib/dates';
 import { feeInfo, type FeeInfo } from '@/lib/status';
 import type { Gym, Member, Plan } from '@/lib/types';
@@ -13,9 +14,14 @@ export const getOwner = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data: gym } = await supabase.from('gyms').select('*').maybeSingle();
+  if (!user) {
+    // Supabase unreachable is not the same as signed out.
+    if (error && isAuthRetryableFetchError(error)) throw error;
+    return null;
+  }
+  const { data: gym } = must(await supabase.from('gyms').select('*').maybeSingle());
   return { supabase, user, gym: (gym as Gym | null) ?? null };
 });
 
@@ -38,11 +44,19 @@ export type MemberView = Member & { plan: Plan | null; fee: FeeInfo; photoUrl: s
 
 export const getMembers = cache(async (opts: { archived?: boolean } = {}): Promise<MemberView[]> => {
   const { supabase, today } = await requireGym();
-  let q = supabase.from('members').select('*').order('name');
-  q = opts.archived ? q.not('archived_at', 'is', null) : q.is('archived_at', null);
-  const { data, error } = await q;
-  if (error) throw error;
-  const members = (data ?? []) as Member[];
+  const members: Member[] = [];
+  // The API returns at most 1000 rows per request.
+  for (let from = 0; ; from += 1000) {
+    const q = supabase.from('members').select('*');
+    const { data } = must(
+      await (opts.archived ? q.not('archived_at', 'is', null) : q.is('archived_at', null))
+        .order('name')
+        .order('id')
+        .range(from, from + 999),
+    );
+    members.push(...((data ?? []) as Member[]));
+    if (!data || data.length < 1000) break;
+  }
   const plans = new Map((await getPlans()).map((p) => [p.id, p]));
   const photos = await signPhotos(members.map((x) => x.photo_path));
   return members.map((x) => ({

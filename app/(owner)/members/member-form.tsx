@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/toast';
 import { addDays, formatDate, isDateString } from '@/lib/dates';
 import { formatRs, groupDigits, parseAmount } from '@/lib/money';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/lib/types';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import { createMemberAction, updateMemberAction } from '../actions';
 
@@ -39,7 +40,7 @@ export function MemberForm({
   const [note, setNote] = useState(member?.note ?? '');
   const [photo, setPhoto] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [created, setCreated] = useState<{ id: string; memberNo: number; name: string; waUrl: string } | null>(null);
+  const [created, setCreated] = useState<{ id: string; memberNo: number; name: string; waUrl: string | null } | null>(null);
 
   const paid = parseAmount(amount);
   const validTill = plan && isDateString(start) && paid !== null ? addDays(start, plan.duration_days - 1) : null;
@@ -65,7 +66,7 @@ export function MemberForm({
     if (photo) form.set('photo', photo, 'photo.jpg');
     startTransition(async () => {
       if (editing) {
-        const res = await updateMemberAction(member!.id, form);
+        const res = await callAction(() => updateMemberAction(member!.id, form));
         if (!res.ok) {
           setErrors(res.fields ?? {});
           toast.error(res.error);
@@ -75,7 +76,7 @@ export function MemberForm({
         router.push(`/members/${member!.id}`);
         return;
       }
-      const res = await createMemberAction(form);
+      const res = await callAction(() => createMemberAction(form));
       if (!res.ok) {
         setErrors(res.fields ?? {});
         toast.error(res.error);
@@ -244,8 +245,8 @@ export function MemberForm({
         title={m.form.added}
         subtitle={created ? m.form.addedSub(created.name, created.memberNo) : undefined}
       >
-        <p className="text-muted text-[15px] leading-relaxed">{m.form.addedBody}</p>
-        {created && (
+        <p className="text-muted text-[15px] leading-relaxed">{created && !created.waUrl ? m.form.addedNoLink : m.form.addedBody}</p>
+        {created?.waUrl && (
           <ButtonAnchor
             href={created.waUrl}
             size="lg"

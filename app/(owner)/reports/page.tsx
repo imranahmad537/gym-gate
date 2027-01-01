@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
 import { getMembers, requireGym } from '@/lib/data';
+import { must } from '@/lib/supabase/server';
 import { firstOfMonth, formatDate, formatMonth, isMonthKey, lastOfMonth, monthKey, shiftMonth, startOfDay } from '@/lib/dates';
 import { formatRs } from '@/lib/money';
 import { owes } from '@/lib/status';
@@ -31,6 +32,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       .lt('checked_at', startOfDay(firstOfMonth(shiftMonth(month, 1)), tz).toISOString()),
   ]);
 
+  [newRes, checkinsRes].forEach(must);
+
   const total = payments.reduce((s, p) => s + p.amount, 0);
   const byMethod = PAYMENT_METHODS.map((method) => {
     const rows = payments.filter((p) => p.method === method);
@@ -40,6 +43,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const owing = members.filter((x) => owes(x.fee.status));
   const owingAmount = owing.reduce((s, x) => s + (x.plan?.price ?? 0), 0);
   const names = new Map(members.map((x) => [x.id, x.name]));
+  // Payments from members archived since then still need a name.
+  const missing = [...new Set(payments.map((p) => p.member_id))].filter((id) => !names.has(id));
+  for (let i = 0; i < missing.length; i += 200) {
+    const { data } = must(await supabase.from('members').select('id, name').in('id', missing.slice(i, i + 200)));
+    for (const x of (data ?? []) as { id: string; name: string }[]) names.set(x.id, x.name);
+  }
   const isCurrent = month === current;
 
   return (

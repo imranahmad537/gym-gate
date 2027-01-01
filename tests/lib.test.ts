@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, diffDays, formatDate, formatShortDate, lastOfMonth, shiftMonth, startOfDay, todayInTz, weekdayIndexMon0 } from '@/lib/dates';
+import { addDays, diffDays, formatDate, isDateString, formatShortDate, lastOfMonth, shiftMonth, startOfDay, todayInTz, weekdayIndexMon0 } from '@/lib/dates';
 import { formatRs, parseAmount } from '@/lib/money';
 import { displayPhone, normalizePkMobile } from '@/lib/phone';
 import { compareByUrgency, feeInfo } from '@/lib/status';
@@ -24,6 +24,10 @@ describe('dates', () => {
     expect(shiftMonth('2026-01', -1)).toBe('2025-12');
     expect(weekdayIndexMon0('2026-10-01')).toBe(3); // Thursday
   });
+  it('rejects dates that do not exist', () => {
+    expect(isDateString('2026-02-31')).toBe(false);
+    expect(isDateString('2028-02-29')).toBe(true);
+  });
   it('knows "today" in Karachi', () => {
     // 20:30 UTC on 9 Oct is 01:30 on 10 Oct in Pakistan.
     expect(todayInTz('Asia/Karachi', new Date('2026-10-09T20:30:00Z'))).toBe('2026-10-10');
@@ -40,6 +44,8 @@ describe('money', () => {
   it('parses typed amounts', () => {
     expect(parseAmount('Rs 2,500')).toBe(2500);
     expect(parseAmount('')).toBeNull();
+    expect(parseAmount('2,500.00')).toBe(2500);
+    expect(parseAmount('Rs.2500')).toBe(2500);
   });
 });
 
@@ -134,6 +140,7 @@ describe('auth helpers', () => {
     expect(authErrorMessage({ code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' })).toBe(m.auth.tooManyAttempts);
     expect(authErrorMessage({ message: 'TypeError: fetch failed' })).toBe(m.common.offlineTryAgain);
     expect(authErrorMessage({ code: 'signup_disabled', message: 'Signups not allowed for this instance' })).toBe(m.auth.signupClosed);
+    expect(authErrorMessage({ code: 'email_address_not_authorized', message: 'Email address not authorized' })).toBe(m.auth.emailNotSent);
     expect(authErrorMessage({ code: 'email_not_confirmed', message: 'Email not confirmed' })).toBe(m.auth.checkEmail);
   });
   it('reads one value from repeated or oversized params', () => {

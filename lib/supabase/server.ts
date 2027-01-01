@@ -4,6 +4,12 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { env } from '@/lib/env';
 
+/** Throws when a query failed, so a database outage is never mistaken for "no such row". */
+export function must<T extends { error: unknown }>(res: T): T {
+  if (res.error) throw res.error;
+  return res;
+}
+
 /** Supabase client acting as the signed-in owner. Row level security applies. */
 export async function createClient() {
   const cookieStore = await cookies();

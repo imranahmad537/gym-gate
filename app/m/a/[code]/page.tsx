@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Clock, Smartphone } from 'lucide-react';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { normalizeActivationCode, sha256 } from '@/lib/crypto';
 import { lookupDevice } from '@/lib/device-auth';
 import { signPhoto } from '@/lib/data';
@@ -23,14 +23,18 @@ function isPast(iso: string) {
 export default async function ActivatePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const admin = createAdminClient();
-  const { data: act } = await admin
-    .from('activations')
-    .select('id, gym_id, member_id, expires_at, used_at')
-    .eq('code_hash', sha256(normalizeActivationCode(code)))
-    .maybeSingle();
+  const { data: act } = must(
+    await admin
+      .from('activations')
+      .select('id, gym_id, member_id, expires_at, used_at')
+      .eq('code_hash', sha256(normalizeActivationCode(code)))
+      .maybeSingle(),
+  );
 
   const [{ data: gym }, { data: memberRow }] = act
-    ? await Promise.all([admin.from('gyms').select('name').eq('id', act.gym_id).single(), admin.from('members').select('*').eq('id', act.member_id).single()])
+    ? (
+        await Promise.all([admin.from('gyms').select('name').eq('id', act.gym_id).single(), admin.from('members').select('*').eq('id', act.member_id).single()])
+      ).map(must)
     : [{ data: null }, { data: null }];
   const member = memberRow as Member | null;
   const gymName = (gym?.name as string | undefined) ?? null;

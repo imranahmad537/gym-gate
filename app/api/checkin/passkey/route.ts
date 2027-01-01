@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { verifyAuthenticationResponse, verifyRegistrationResponse } from '@simplewebauthn/server';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { lookupDevice } from '@/lib/device-auth';
 import { verifyTicket } from '@/lib/ticket';
 import { rp, type PasskeyTicket } from '@/lib/passkeys';
@@ -20,9 +20,9 @@ export async function POST(request: NextRequest) {
   if (device.state !== 'active' || device.device.id !== ticket.d) return NextResponse.json({ status: 'unregistered' });
 
   const admin = createAdminClient();
-  const { data: kiosk } = await admin.from('kiosks').select('*').eq('id', ticket.k).is('revoked_at', null).maybeSingle();
+  const { data: kiosk } = must(await admin.from('kiosks').select('*').eq('id', ticket.k).is('revoked_at', null).maybeSingle());
   if (!kiosk) return NextResponse.json({ status: 'invalid' });
-  const { data: gymRow } = await admin.from('gyms').select('*').eq('id', kiosk.gym_id).single();
+  const { data: gymRow } = must(await admin.from('gyms').select('*').eq('id', kiosk.gym_id).single());
   const gym = gymRow as Gym;
   const k2 = kiosk as Kiosk;
   const gymInfo = { name: gym.name, tz: gym.timezone, kiosk: k2.name };
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       if (error) console.warn('[gymgate] could not save passkey', error);
     } else {
       const response = body.response as AuthenticationResponseJSON;
-      const { data: stored } = await admin.from('passkeys').select('*').eq('credential_id', response.id).eq('device_id', device.device.id).maybeSingle();
+      const { data: stored } = must(await admin.from('passkeys').select('*').eq('credential_id', response.id).eq('device_id', device.device.id).maybeSingle());
       if (!stored) return NextResponse.json({ status: 'passkey_failed', gym: gymInfo });
       const v = await verifyAuthenticationResponse({
         response,

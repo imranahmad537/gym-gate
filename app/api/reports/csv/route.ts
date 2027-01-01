@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getOwner, getPlans } from '@/lib/data';
+import { must } from '@/lib/supabase/server';
 import { formatDate, isMonthKey, monthKey, todayInTz } from '@/lib/dates';
 import { displayPhone } from '@/lib/phone';
 import { paymentsForMonth, toCsv } from '@/lib/reports';
@@ -17,10 +18,12 @@ export async function GET(request: NextRequest) {
   const ids = [...new Set(payments.map((p) => p.member_id))];
   const members = new Map<string, Member>();
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await supabase
-      .from('members')
-      .select('*')
-      .in('id', ids.slice(i, i + 200));
+    const { data } = must(
+      await supabase
+        .from('members')
+        .select('*')
+        .in('id', ids.slice(i, i + 200)),
+    );
     for (const row of (data ?? []) as Member[]) members.set(row.id, row);
   }
   const plans = new Map((await getPlans()).map((p) => [p.id, p.name]));

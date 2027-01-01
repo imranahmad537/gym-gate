@@ -23,7 +23,12 @@ const RING_R = 184;
 const RING_C = 2 * Math.PI * RING_R;
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clr', '0', 'del'] as const;
 
+/** Used when the browser blocks or fills up storage, so check-ins still sync while the page is open. */
+const memoryQueue = new Map<string, QueueItem[]>();
+
 function readQueue(key: string): QueueItem[] {
+  const held = memoryQueue.get(key);
+  if (held) return held;
   try {
     const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as QueueItem[]) : [];
@@ -34,8 +39,9 @@ function readQueue(key: string): QueueItem[] {
 function writeQueue(key: string, q: QueueItem[]) {
   try {
     localStorage.setItem(key, JSON.stringify(q));
+    memoryQueue.delete(key);
   } catch {
-    // storage full or blocked: items stay in memory until synced
+    memoryQueue.set(key, q);
   }
 }
 
@@ -78,7 +84,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
     let cancelled = false;
     (async () => {
       const token = await signKioskTokenBrowser(state.kiosk.secret, state.kiosk.id, win);
-      const url = `${window.location.origin}/m/c?k=${state.kiosk.id}&w=${win}&t=${token}`;
+      const url = `${state.origin ?? window.location.origin}/m/c?k=${state.kiosk.id}&w=${win}&t=${token}`;
       const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0e1b14', light: '#ffffff' } });
       if (cancelled) return;
       if (!hasQr.current) {
@@ -96,7 +102,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
     return () => {
       cancelled = true;
     };
-  }, [win, state.kiosk.secret, state.kiosk.id]);
+  }, [win, state.kiosk.secret, state.kiosk.id, state.origin]);
 
   // ---------------------------------------------------------------- results on screen
   const [shows, setShows] = useState<(Display & { startedAt: number })[]>([]);
@@ -158,7 +164,9 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
       const res = await fetch('/api/kiosk/checkin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items.slice(0, 200) }),
+        body: JSON.stringify({ items: items.slice(0, 50) }),
+        // A request that hangs on weak Wi-Fi must not block every later sync. Resending is safe: each item has its own id.
+        signal: AbortSignal.timeout(30_000),
       });
       if (res.status === 401) {
         window.location.reload();
@@ -270,7 +278,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
     let stop = false;
     const poll = async () => {
       try {
-        const res = await fetch(`/api/kiosk/events?after=${encodeURIComponent(lastEventAt.current)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/kiosk/events?after=${encodeURIComponent(lastEventAt.current)}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
         if (res.ok) {
           const data = (await res.json()) as { results: CheckinResult[]; serverTime: number };
           if (stop) return;
@@ -391,7 +399,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
   // ---------------------------------------------------------------- owner exit
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState('');
-  const [pinState, setPinState] = useState<'enter' | 'wrong' | 'locked' | 'ok'>('enter');
+  const [pinState, setPinState] = useState<'enter' | 'wrong' | 'locked' | 'offline' | 'ok'>('enter');
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const holdStart = () => {
@@ -419,7 +427,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
       setPinState(data.ok ? 'ok' : data.error === 'locked' ? 'locked' : 'wrong');
     } catch {
       setPin('');
-      setPinState('wrong');
+      setPinState('offline');
     }
   };
 
@@ -619,8 +627,8 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
               <h2 id="pin-h" className="text-2xl font-extrabold">
                 {m.kiosk.pinTitle}
               </h2>
-              <div className={`mt-1 text-base font-semibold ${pinState === 'wrong' || pinState === 'locked' ? 'text-bad' : 'text-muted'}`}>
-                {pinState === 'wrong' ? m.kiosk.pinWrong : pinState === 'locked' ? m.kiosk.pinLocked : pinState === 'ok' ? m.kiosk.pinOk : m.kiosk.pinEnter}
+              <div className={`mt-1 text-base font-semibold ${pinState !== 'enter' && pinState !== 'ok' ? 'text-bad' : 'text-muted'}`}>
+                {pinState === 'offline' ? m.common.offlineTryAgain : pinState === 'wrong' ? m.kiosk.pinWrong : pinState === 'locked' ? m.kiosk.pinLocked : pinState === 'ok' ? m.kiosk.pinOk : m.kiosk.pinEnter}
               </div>
             </div>
             {pinState === 'ok' ? (

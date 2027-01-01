@@ -5,6 +5,7 @@ import { firstOfMonth, monthKey, startOfDay, todayInTz } from '@/lib/dates';
 import { feeInfo } from '@/lib/status';
 import { buildCheckinResult } from '@/lib/checkin-result';
 import { signPhoto } from '@/lib/data';
+import { must } from '@/lib/supabase/server';
 import type { CheckinMethod, CheckinResult, Gym, Member, Plan } from '@/lib/types';
 
 /** A second scan within this window shows "already checked in" instead of counting twice. */
@@ -17,12 +18,12 @@ export class CheckinError extends Error {
 }
 
 export async function loadMemberWithPlan(admin: SupabaseClient, gymId: string, memberId: string) {
-  const { data: member } = await admin.from('members').select('*').eq('gym_id', gymId).eq('id', memberId).maybeSingle();
+  const { data: member } = must(await admin.from('members').select('*').eq('gym_id', gymId).eq('id', memberId).maybeSingle());
   if (!member) return null;
   const m = member as Member;
   let plan: Plan | null = null;
   if (m.plan_id) {
-    const { data } = await admin.from('plans').select('*').eq('id', m.plan_id).maybeSingle();
+    const { data } = must(await admin.from('plans').select('*').eq('id', m.plan_id).maybeSingle());
     plan = (data as Plan | null) ?? null;
   }
   return { member: m, plan };

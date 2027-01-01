@@ -1,7 +1,7 @@
 'use server';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { normalizeActivationCode, randomSecret, sha256 } from '@/lib/crypto';
 import { lookupDevice } from '@/lib/device-auth';
 import { DEVICE_COOKIE, secureCookie } from '@/lib/cookies';
@@ -11,11 +11,13 @@ import { deviceLabel } from '@/lib/device-label';
 export async function activateAction(code: string): Promise<void> {
   const back = `/m/a/${encodeURIComponent(code)}`;
   const admin = createAdminClient();
-  const { data: act } = await admin
-    .from('activations')
-    .select('id, gym_id, member_id, expires_at, used_at')
-    .eq('code_hash', sha256(normalizeActivationCode(code)))
-    .maybeSingle();
+  const { data: act } = must(
+    await admin
+      .from('activations')
+      .select('id, gym_id, member_id, expires_at, used_at')
+      .eq('code_hash', sha256(normalizeActivationCode(code)))
+      .maybeSingle(),
+  );
   if (!act || act.used_at || Date.parse(act.expires_at) < Date.now()) redirect(back);
 
   const [{ data: member }, { data: gym }] = await Promise.all([

@@ -187,6 +187,9 @@ describe('database', () => {
     const synced = await checkin('2026-10-13 10:00:00+00', clientId);
     const resynced = await checkin('2026-10-13 10:00:00+00', clientId);
     expect(resynced.rows[0]).toEqual({ checkin_id: synced.rows[0].checkin_id, is_repeat: false });
+    // Made offline at 09:30, synced after the 10:00 check-in: same visit.
+    const late = await checkin('2026-10-13 09:30:00+00', '44444444-4444-4444-4444-444444444444');
+    expect(late.rows[0]).toEqual({ checkin_id: synced.rows[0].checkin_id, is_repeat: true });
     const n = await db.query<{ n: number }>(`select count(*)::int as n from checkins where member_id = $1 and checked_at >= '2026-10-12'`, [memberA]);
     expect(n.rows[0].n).toBe(3);
   });

@@ -2,6 +2,7 @@ import 'server-only';
 import { generateAuthenticationOptions, generateRegistrationOptions } from '@simplewebauthn/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { appOrigin } from '@/lib/origin';
+import { must } from '@/lib/supabase/server';
 import { signTicket } from '@/lib/ticket';
 
 export type PasskeyTicket = { d: string; k: string; c: string; mode: 'register' | 'auth' };
@@ -14,7 +15,7 @@ export async function rp() {
 /** Starts the "confirm with fingerprint" step for a phone that passed the QR check. */
 export async function beginPasskey(admin: SupabaseClient, opts: { deviceId: string; kioskId: string; gymName: string; memberName: string }) {
   const { rpID } = await rp();
-  const { data } = await admin.from('passkeys').select('credential_id, transports').eq('device_id', opts.deviceId);
+  const { data } = must(await admin.from('passkeys').select('credential_id, transports').eq('device_id', opts.deviceId));
   const creds = (data ?? []) as { credential_id: string; transports: string[] }[];
   if (creds.length === 0) {
     const options = await generateRegistrationOptions({

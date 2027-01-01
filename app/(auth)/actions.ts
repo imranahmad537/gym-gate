@@ -102,9 +102,10 @@ export async function forgotPasswordAction(_: FormState, form: FormData): Promis
   const parsed = z.email().safeParse(email);
   if (!parsed.success) return { error: m.auth.invalidEmail, email };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data, {
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
     redirectTo: `${await appOrigin()}/auth/callback?next=/reset-password`,
   });
+  if (error && authErrorMessage(error) === m.common.offlineTryAgain) return { error: m.common.offlineTryAgain, email };
   // Same answer whether or not the email exists.
   return { message: m.auth.linkSent, email };
 }
@@ -137,6 +138,6 @@ export async function createGymAction(_: FormState, form: FormData): Promise<For
     p_phone: parsed.data.phone,
     p_pin_hash: await hashPin(parsed.data.pin),
   });
-  if (error && !error.message.includes('gym_exists')) return toError(error);
+  if (error && !error.message.includes('gym_exists') && !error.message.includes('gyms_owner_id_key')) return toError(error);
   redirect(safeNext(form.get('next')));
 }

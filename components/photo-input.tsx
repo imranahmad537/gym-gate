@@ -1,6 +1,7 @@
 'use client';
 import { Camera } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useToast } from '@/components/ui/toast';
 import { m } from '@/messages';
 
 /** Shrinks a camera photo to a small JPEG so it uploads fast on mobile data. */
@@ -24,6 +25,7 @@ async function resize(file: File, max = 640): Promise<File> {
 }
 
 export function PhotoInput({ initialUrl, onChange }: { initialUrl?: string | null; onChange: (file: File | null) => void }) {
+  const toast = useToast();
   const [preview, setPreview] = useState<string | null>(initialUrl ?? null);
 
   useEffect(() => {
@@ -48,9 +50,16 @@ export function PhotoInput({ initialUrl, onChange }: { initialUrl?: string | nul
         capture="user"
         className="sr-only"
         onChange={async (e) => {
-          const f = e.target.files?.[0];
+          const input = e.target;
+          const f = input.files?.[0];
           if (!f) return;
           const small = await resize(f);
+          input.value = ''; // so picking the same photo again still counts as a change
+          // Shrinking failed (e.g. a format this browser cannot read): the server would refuse the original.
+          if (small.size > 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(small.type)) {
+            toast.error(m.form.errors.photo);
+            return;
+          }
           setPreview(URL.createObjectURL(small));
           onChange(small);
         }}

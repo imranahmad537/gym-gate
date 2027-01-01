@@ -7,6 +7,7 @@ import { SubmitButton } from '@/components/submit-button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useToast } from '@/components/ui/toast';
 import type { FeeInfo } from '@/lib/status';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import { manualCheckinAction, startKioskAction } from '../actions';
 
@@ -64,7 +65,7 @@ export function ManualCheckin({ members }: { members: Row[] }) {
                 onClick={() => {
                   setBusy(x.id);
                   start(async () => {
-                    const res = await manualCheckinAction(x.id);
+                    const res = await callAction(() => manualCheckinAction(x.id));
                     setBusy(null);
                     if (!res.ok) toast.error(res.error);
                     else toast.show(res.repeat ? m.kiosk.already : m.checkinPage.checkedIn(x.name));

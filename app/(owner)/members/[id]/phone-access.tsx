@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmSheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
+import { callAction } from '@/lib/call-action';
 import { m } from '@/messages';
 import { createActivationLinkAction, decideDeviceRequestAction, resetDeviceAction } from '../../actions';
 
@@ -26,7 +27,7 @@ export function PhoneAccessCard({
     if (!request) return;
     setBusy(kind);
     startTransition(async () => {
-      const res = await decideDeviceRequestAction(request.id, kind === 'approve');
+      const res = await callAction(() => decideDeviceRequestAction(request.id, kind === 'approve'));
       setBusy(null);
       if (res.ok) toast.show(kind === 'approve' ? m.toast.approved : m.toast.declined);
       else toast.error(res.error);
@@ -35,7 +36,7 @@ export function PhoneAccessCard({
 
   async function sendLink() {
     setBusy('link');
-    const res = await createActivationLinkAction(member.id);
+    const res = await callAction(() => createActivationLinkAction(member.id));
     setBusy(null);
     if (!res.ok) {
       toast.error(res.error);
@@ -118,7 +119,7 @@ export function PhoneAccessCard({
         pending={pending}
         onConfirm={() =>
           startTransition(async () => {
-            const res = await resetDeviceAction(member.id);
+            const res = await callAction(() => resetDeviceAction(member.id));
             setConfirmReset(false);
             if (res.ok) toast.show(m.toast.deviceReset);
             else toast.error(res.error);

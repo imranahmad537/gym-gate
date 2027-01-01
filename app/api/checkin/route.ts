@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { verifyKioskToken } from '@/lib/kiosk-token';
 import { lookupDevice } from '@/lib/device-auth';
 import { broadcastToKiosk, CheckinError, performCheckin } from '@/lib/checkin';
@@ -22,9 +22,9 @@ export async function POST(request: NextRequest) {
   const { k, w, t } = parsed.data;
   const admin = createAdminClient();
 
-  const { data: kiosk } = await admin.from('kiosks').select('*').eq('id', k).is('revoked_at', null).maybeSingle();
+  const { data: kiosk } = must(await admin.from('kiosks').select('*').eq('id', k).is('revoked_at', null).maybeSingle());
   if (!kiosk) return NextResponse.json({ status: 'invalid' });
-  const { data: gymRow } = await admin.from('gyms').select('*').eq('id', kiosk.gym_id).single();
+  const { data: gymRow } = must(await admin.from('gyms').select('*').eq('id', kiosk.gym_id).single());
   const gym = gymRow as Gym;
   const k2 = kiosk as Kiosk;
   const gymInfo = { name: gym.name, tz: gym.timezone, kiosk: k2.name };
@@ -37,11 +37,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: 'unregistered', gym: gymInfo });
   }
   if (device.state === 'revoked') {
-    const { count } = await admin.from('devices').select('id', { count: 'exact', head: true }).eq('member_id', device.device.member_id).is('revoked_at', null);
+    const { count } = must(await admin.from('devices').select('id', { count: 'exact', head: true }).eq('member_id', device.device.member_id).is('revoked_at', null));
     return NextResponse.json({ status: (count ?? 0) > 0 ? 'other_device' : 'unregistered', gym: gymInfo });
   }
 
-  const { data: member } = await admin.from('members').select('id, name, archived_at').eq('id', device.device.member_id).single();
+  const { data: member } = must(await admin.from('members').select('id, name, archived_at').eq('id', device.device.member_id).maybeSingle());
   if (!member || member.archived_at) return NextResponse.json({ status: 'archived', gym: gymInfo });
 
   if (gym.require_passkey) {

@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { requireGym, PHOTO_BUCKET } from '@/lib/data';
-import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { createAdminClient, createClient, must } from '@/lib/supabase/server';
 import { activationCode, hashPin, normalizeActivationCode, randomSecret, sha256 } from '@/lib/crypto';
 import { appOrigin } from '@/lib/origin';
 import { firstName, waLink } from '@/lib/whatsapp';
@@ -73,7 +73,7 @@ async function issueActivation(supabase: OwnerClient, gym: { id: string; name: s
 // Members
 // ---------------------------------------------------------------------------
 
-export async function createMemberAction(form: FormData): Promise<ActionResult<{ id: string; memberNo: number; name: string; waUrl: string }>> {
+export async function createMemberAction(form: FormData): Promise<ActionResult<{ id: string; memberNo: number; name: string; waUrl: string | null }>> {
   try {
     const { supabase, gym } = await requireGym();
     const parsed = memberCreateSchema.safeParse({
@@ -103,7 +103,14 @@ export async function createMemberAction(form: FormData): Promise<ActionResult<{
       throw error;
     }
     const member = (Array.isArray(data) ? data[0] : data) as Member;
-    const { waUrl } = await issueActivation(supabase, gym, member);
+    // The member is saved by now. Reporting a failed link as an error would make the owner add them twice.
+    const waUrl = await issueActivation(supabase, gym, member).then(
+      (r) => r.waUrl,
+      (err) => {
+        console.error('[gymgate] activation link failed', err);
+        return null;
+      },
+    );
     refresh();
     return { ok: true, id: member.id, memberNo: member.member_no, name: member.name, waUrl };
   } catch (err) {
@@ -121,7 +128,7 @@ export async function updateMemberAction(memberId: string, form: FormData): Prom
       note: form.get('note') || undefined,
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error), fields: fieldErrors(parsed.error) };
-    const { data: current } = await supabase.from('members').select('photo_path').eq('id', memberId).maybeSingle();
+    const { data: current } = must(await supabase.from('members').select('photo_path').eq('id', memberId).maybeSingle());
     if (!current) throw new UserError(m.member.notFound);
     const photoPath = await uploadPhoto(gym.id, form.get('photo'));
     const { error } = await supabase
@@ -155,7 +162,9 @@ export async function setArchivedAction(memberId: string, archived: boolean): Pr
       .eq('id', memberId);
     if (error) throw error;
     if (archived) {
-      await supabase.from('devices').update({ revoked_at: new Date().toISOString() }).eq('member_id', memberId).is('revoked_at', null);
+      const now = new Date().toISOString();
+      must(await supabase.from('devices').update({ revoked_at: now }).eq('member_id', memberId).is('revoked_at', null));
+      must(await supabase.from('device_requests').update({ status: 'declined', decided_at: now }).eq('member_id', memberId).eq('status', 'pending'));
     }
     refresh();
     return { ok: true };

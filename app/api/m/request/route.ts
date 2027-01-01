@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { cookies } from 'next/headers';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { lookupDevice } from '@/lib/device-auth';
 import { normalizeActivationCode, randomSecret, sha256 } from '@/lib/crypto';
 import { DEVICE_COOKIE, secureCookie } from '@/lib/cookies';
@@ -23,11 +23,13 @@ export async function POST(request: NextRequest) {
     gymId = device.device.gym_id;
     secretHash = device.secretHash;
   } else if (typeof body.code === 'string' && body.code.length <= 40) {
-    const { data: act } = await admin
-      .from('activations')
-      .select('member_id, gym_id, expires_at')
-      .eq('code_hash', sha256(normalizeActivationCode(body.code)))
-      .maybeSingle();
+    const { data: act } = must(
+      await admin
+        .from('activations')
+        .select('member_id, gym_id, expires_at')
+        .eq('code_hash', sha256(normalizeActivationCode(body.code)))
+        .maybeSingle(),
+    );
     if (!act) return NextResponse.json({ status: 'invalid' }, { status: 404 });
     // An old link (e.g. a forwarded WhatsApp message) must not keep sending requests forever.
     if (Date.parse(act.expires_at) < Date.now()) return NextResponse.json({ status: 'expired' }, { status: 410 });

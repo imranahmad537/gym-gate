@@ -2,12 +2,16 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { firstOfMonth, monthKey, startOfDay, todayInTz } from '@/lib/dates';
 import { signPhotos } from '@/lib/data';
+import { appOrigin } from '@/lib/origin';
+import { must } from '@/lib/supabase/server';
 import type { Gym, Kiosk, KioskMember, Member, Plan } from '@/lib/types';
 
 export interface KioskState {
   kiosk: { id: string; name: string; secret: string; channel: string };
   gym: { name: string; tz: string; qrIntervalSecs: number; resultSecs: number; keypadEnabled: boolean };
   serverTime: number;
+  /** Address members' phones should open. Passes and passkeys only work on this one. Missing in pages cached by older versions. */
+  origin?: string;
   members: KioskMember[];
 }
 
@@ -35,8 +39,8 @@ export async function buildKioskState(admin: SupabaseClient, gym: Gym, kiosk: Ki
       24 * 60 * 60,
     ),
   ]);
-  const plans = new Map(((plansRes.data ?? []) as Plan[]).map((p) => [p.id, p]));
-  const visits = new Map(((visitsRes.data ?? []) as { member_id: string; visits: number }[]).map((r) => [r.member_id, Number(r.visits)]));
+  const plans = new Map(((must(plansRes).data ?? []) as Plan[]).map((p) => [p.id, p]));
+  const visits = new Map(((must(visitsRes).data ?? []) as { member_id: string; visits: number }[]).map((r) => [r.member_id, Number(r.visits)]));
 
   return {
     kiosk: { id: kiosk.id, name: kiosk.name, secret: kiosk.secret, channel: kiosk.channel_key },
@@ -48,6 +52,7 @@ export async function buildKioskState(admin: SupabaseClient, gym: Gym, kiosk: Ki
       keypadEnabled: gym.keypad_enabled,
     },
     serverTime: Date.now(),
+    origin: await appOrigin(),
     members: members.map((x) => {
       const plan = x.plan_id ? plans.get(x.plan_id) : undefined;
       return {

@@ -71,7 +71,9 @@ self.addEventListener('fetch', (event) => {
     const cacheable = CACHED_PAGES.includes(url.pathname);
     event.respondWith(
       fetch(req)
-        .then((res) => {
+        .then(async (res) => {
+          // Server trouble: a saved kiosk page still works for keypad check-ins.
+          if (cacheable && res.status >= 500) return (await (await caches.open(PAGES)).match(url.pathname)) || res;
           if (cacheable && res.ok) caches.open(PAGES).then((c) => c.put(url.pathname, res.clone()));
           return res;
         })

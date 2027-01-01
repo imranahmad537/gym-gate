@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: m.form.editTitle };
 export default async function EditMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, today } = await requireGym();
-  const { data } = await supabase.from('members').select('*').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('members').select('*').eq('id', id).maybeSingle();
+  // 22P02: the address holds something that is not an id.
+  if (error && error.code !== '22P02') throw error;
   if (!data) notFound();
   const member = data as Member;
   const plans = (await getPlans()).filter((p) => p.is_active || p.id === member.plan_id);
