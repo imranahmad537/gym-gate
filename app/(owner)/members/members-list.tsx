@@ -63,7 +63,7 @@ export function MembersList({ members, initialFilter, hideFilters }: { members: 
           {m.members.search}
         </label>
         <div className="relative">
-          <Search className="text-muted pointer-events-none absolute top-[15px] left-3.5 size-[22px]" aria-hidden />
+          <Search className="text-muted pointer-events-none absolute top-[15px] left-4 size-[22px]" aria-hidden />
           <input
             id="msearch"
             type="search"
@@ -72,7 +72,7 @@ export function MembersList({ members, initialFilter, hideFilters }: { members: 
             placeholder={m.members.searchPlaceholder}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="border-line bg-surface text-ink placeholder:text-muted/70 focus:border-primary h-[52px] w-full rounded-[14px] border-[1.5px] pr-3.5 pl-[46px] text-base font-semibold focus:outline-none"
+            className="border-line bg-surface text-ink placeholder:text-muted/70 focus:border-primary h-[52px] w-full rounded-full border-[1.5px] pr-4 pl-12 text-base font-semibold focus:outline-none"
           />
         </div>
       </div>
@@ -98,9 +98,9 @@ export function MembersList({ members, initialFilter, hideFilters }: { members: 
       )}
 
       {rows.length > 0 ? (
-        <ul className="border-line bg-surface md:bg-line overflow-hidden rounded-[20px] border md:grid md:grid-cols-2 md:gap-px">
+        <ul className="bg-surface md:bg-line overflow-hidden rounded-[28px] md:grid md:grid-cols-2 md:gap-px">
           {rows.map((x) => (
-            <li key={x.id} className="border-line md:bg-surface border-b last:border-b-0 md:border-0">
+            <li key={x.id} className="border-line md:bg-surface border-b last:border-b-0 md:border-0 md:last:odd:col-span-2">
               <Link href={`/members/${x.id}`} className="hover:bg-surface-2 flex min-h-12 items-center gap-3 px-3.5 py-3">
                 <Avatar name={x.name} seed={x.no} photoUrl={x.photoUrl} />
                 <span className="min-w-0 flex-1">

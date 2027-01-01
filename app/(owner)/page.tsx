@@ -96,12 +96,12 @@ export default async function DashboardPage() {
       />
 
       <section aria-label={m.dashboard.glance} className="hidden grid-cols-2 gap-3 pt-2 md:grid lg:grid-cols-4">
-        <div className="border-line bg-surface flex flex-col gap-1.5 rounded-[18px] border p-4">
+        <div className="bg-surface flex flex-col gap-1.5 rounded-[28px] p-4">
           <div className="text-muted text-[13px] font-semibold">{m.dashboard.todayCheckins}</div>
           <div className="text-[34px] leading-none font-extrabold">{todayCount}</div>
           <div className="text-muted text-xs">{lastAt ? m.dashboard.lastAt(lastAt) : m.dashboard.noneYet}</div>
         </div>
-        <div className="border-line bg-surface flex flex-col gap-1.5 rounded-[18px] border p-4">
+        <div className="bg-surface flex flex-col gap-1.5 rounded-[28px] p-4">
           <div className="text-muted text-[13px] font-semibold">{m.dashboard.active}</div>
           <div className="text-[34px] leading-none font-extrabold">{active.length}</div>
           <div className="text-muted text-xs">{m.dashboard.ofTotal(members.length)}</div>

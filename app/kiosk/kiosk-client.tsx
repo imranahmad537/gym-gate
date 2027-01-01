@@ -85,7 +85,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
     (async () => {
       const token = await signKioskTokenBrowser(state.kiosk.secret, state.kiosk.id, win);
       const url = `${state.origin ?? window.location.origin}/m/c?k=${state.kiosk.id}&w=${win}&t=${token}`;
-      const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0e1b14', light: '#ffffff' } });
+      const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111114', light: '#ffffff' } });
       if (cancelled) return;
       if (!hasQr.current) {
         hasQr.current = true;
@@ -514,7 +514,7 @@ export function KioskClient({ initial, dev }: { initial: KioskState; dev: boolea
                   cy="190"
                   r={RING_R}
                   fill="none"
-                  stroke="var(--dok)"
+                  stroke="var(--acc)"
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeDasharray={RING_C}

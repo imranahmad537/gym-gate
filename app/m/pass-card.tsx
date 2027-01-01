@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { HeroCard } from '@/components/hero';
+import { HERO_TONE, HeroCard } from '@/components/hero';
 import { LogoMark } from '@/components/logo';
 import { Avatar } from '@/components/ui/avatar';
 import { formatDate } from '@/lib/dates';
@@ -9,17 +9,10 @@ import { m } from '@/messages';
 
 const RADIUS = 52;
 const LENGTH = 2 * Math.PI * RADIUS;
-// The card is always black, so these do not follow the theme.
-const TONE = {
-  active: { ring: '#b9aef8', pill: 'bg-[#163a28] text-[#86e0ac]' },
-  due: { ring: '#fbe08a', pill: 'bg-[#3a2b0e] text-[#f5c163]' },
-  overdue: { ring: '#ff9e9e', pill: 'bg-[#401818] text-[#ff9e9e]' },
-  none: { ring: '#ff9e9e', pill: 'bg-[#401818] text-[#ff9e9e]' },
-} as const;
 
 /** The member's pass, styled as a membership card. */
 export function PassCard({ pass, gymName }: { pass: CheckinResult; gymName: string }) {
-  const tone = TONE[pass.status];
+  const tone = HERO_TONE[pass.status];
   const valid = pass.status === 'active' || pass.status === 'due';
   const share = valid && pass.planDays ? Math.min(1, Math.max(pass.daysLeft ?? 0, 0.5) / pass.planDays) : valid ? 1 : 0;
   const days = valid ? (pass.daysLeft ?? 0) : pass.overdueDays;
@@ -57,7 +50,7 @@ export function PassCard({ pass, gymName }: { pass: CheckinResult; gymName: stri
           )}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[60px] leading-none proportional-nums font-bold tracking-[-0.05em]">{days ?? '—'}</span>
+          <span className="text-[60px] leading-none font-bold tracking-[-0.05em] proportional-nums">{days ?? '—'}</span>
           <span className="mt-1 text-sm font-semibold text-white/75">
             {valid ? m.phone.daysLeftUnit(days ?? 0) : days ? m.phone.daysOverUnit(days) : m.kiosk.noPlan}
           </span>
@@ -94,7 +87,7 @@ export function VisitsCard({ month, visits, days }: { month: string; visits: num
     <section className="bg-surface rounded-[28px] p-5">
       <div className="flex items-end justify-between gap-3">
         <h2 className="text-base font-bold">{m.phone.visits(month)}</h2>
-        <span className="text-[40px] leading-none proportional-nums font-bold tracking-[-0.04em]">{visits}</span>
+        <span className="text-[40px] leading-none font-bold tracking-[-0.04em] proportional-nums">{visits}</span>
       </div>
       <ul className="mt-4 grid grid-cols-7 gap-1.5">
         {days.map((d) => (

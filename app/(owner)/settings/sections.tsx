@@ -38,7 +38,7 @@ function Section({ id, title, action, children }: { id: string; title: string; a
 }
 
 function Box({ children }: { children: ReactNode }) {
-  return <div className="divide-line border-line bg-surface divide-y overflow-hidden rounded-[18px] border">{children}</div>;
+  return <div className="divide-line bg-surface divide-y overflow-hidden rounded-[28px]">{children}</div>;
 }
 
 /** Runs an action, shows a toast, and returns whether it worked. */
@@ -78,7 +78,7 @@ export function PlansSection({ plans }: { plans: PlanRow[] }) {
     >
       <div className="flex flex-col gap-2.5">
         {plans.map((p) => (
-          <div key={p.id} className={`border-line bg-surface rounded-[18px] border p-4 ${p.active ? '' : 'opacity-60'}`}>
+          <div key={p.id} className={`bg-surface rounded-[28px] p-4 ${p.active ? '' : 'opacity-60'}`}>
             <div className="flex items-center gap-3">
               <div className="flex-1">
                 <div className="text-lg font-extrabold">
@@ -326,7 +326,7 @@ export function GymSection({ gym }: { gym: { name: string; phone: string } }) {
   const dirty = name !== gym.name || phone !== gym.phone;
   return (
     <Section id="gy-h" title={m.settings.gym}>
-      <div className="border-line bg-surface flex flex-col gap-3 rounded-[18px] border p-4">
+      <div className="bg-surface flex flex-col gap-3 rounded-[28px] p-4">
         <div>
           <Label htmlFor="gym-name">{m.settings.gymName}</Label>
           <Input id="gym-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
@@ -372,7 +372,7 @@ export function ThemeSection({ theme }: { theme: 'system' | 'light' | 'dark' }) 
 export function AccountSection({ email }: { email: string }) {
   return (
     <Section id="ac-h" title={m.settings.account}>
-      <div className="border-line bg-surface flex items-center justify-between gap-3 rounded-[18px] border px-4 py-3">
+      <div className="bg-surface flex items-center justify-between gap-3 rounded-[28px] px-4 py-3">
         <span className="text-muted min-w-0 truncate text-[15px] font-semibold">{email}</span>
         <form action={signOutAction}>
           <SubmitButton variant="secondary" size="sm" icon={<LogOut className="size-4" aria-hidden />}>

@@ -20,13 +20,13 @@ export default function Loading() {
       </div>
       <div className="mt-4 hidden grid-cols-2 gap-3 md:grid lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="border-line bg-surface flex h-[108px] flex-col gap-2.5 rounded-[18px] border p-4">
+          <div key={i} className="bg-surface flex h-[108px] flex-col gap-2.5 rounded-[28px] p-4">
             <Skeleton className="h-3 w-4/5" />
             <Skeleton className="h-8 w-1/2 rounded-lg" />
           </div>
         ))}
       </div>
-      <div className="border-line bg-surface mt-5 overflow-hidden rounded-[20px] border">
+      <div className="bg-surface mt-5 overflow-hidden rounded-[28px]">
         <div className="p-4">
           <Skeleton className="h-[18px] w-32" />
         </div>

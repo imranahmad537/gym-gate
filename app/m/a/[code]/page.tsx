@@ -84,7 +84,7 @@ export default async function ActivatePage({ params }: { params: Promise<{ code:
     <PhoneShell gymName={gymName}>
       <div className="flex flex-1 flex-col gap-5 px-5 pt-2 pb-6">
         <h1 className="text-[28px] leading-tight font-extrabold">{m.phone.activateTitle(first)}</h1>
-        <div className="border-line bg-surface flex flex-col items-center gap-2.5 rounded-[24px] border p-6">
+        <div className="bg-surface flex flex-col items-center gap-2.5 rounded-[28px] p-6">
           {photo ? (
             <img src={photo} alt="" className="size-[132px] rounded-full object-cover" />
           ) : (

@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
 
+/** Status colours for use on the black card, which does not follow the theme. */
+export const HERO_TONE = {
+  active: { ring: '#b9aef8', pill: 'bg-[#163a28] text-[#86e0ac]' },
+  due: { ring: '#fbe08a', pill: 'bg-[#3a2b0e] text-[#f5c163]' },
+  overdue: { ring: '#ff9e9e', pill: 'bg-[#401818] text-[#ff9e9e]' },
+  none: { ring: '#ff9e9e', pill: 'bg-[#401818] text-[#ff9e9e]' },
+} as const;
+
 /** Black feature card with a soft lavender and yellow glow. Stays black in both themes. */
 export function HeroCard({ className = '', children }: { className?: string; children: ReactNode }) {
   return (

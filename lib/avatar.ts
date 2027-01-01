@@ -1,4 +1,4 @@
-const COLORS = ['#2F6B4F', '#7A4B2A', '#3B5A8C', '#7A3E6B', '#5C6B2A', '#2A6B70', '#6B3B2F', '#4B4A8C'];
+const COLORS = ['#5A48D6', '#8A4B00', '#3B5A8C', '#7A3E8F', '#5C5470', '#2A6B70', '#9A3D5F', '#4B4A8C'];
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

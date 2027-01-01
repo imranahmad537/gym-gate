@@ -9,7 +9,7 @@ import { KioskClient } from './kiosk-client';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: m.nav.checkin, robots: { index: false } };
-export const viewport: Viewport = { themeColor: '#0b130f' };
+export const viewport: Viewport = { themeColor: '#0d0d10' };
 
 export default async function KioskPage() {
   const session = await getKioskSession();

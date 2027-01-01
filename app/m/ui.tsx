@@ -77,7 +77,7 @@ export function CheckinResultView({ result, tz, kioskName }: { result: CheckinRe
         <div className="text-base font-semibold opacity-90">{kioskName ? m.phone.welcomeLine(firstName(result.name), kioskName) : result.name}</div>
       </div>
 
-      <div className="border-line bg-surface flex flex-col gap-2.5 rounded-[22px] border p-[18px]">
+      <div className="bg-surface flex flex-col gap-2.5 rounded-[28px] p-[18px]">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-lg font-extrabold">{result.planName ? m.phone.plan(result.planName) : m.kiosk.noPlan}</span>
           {result.validTill && (
@@ -94,7 +94,7 @@ export function CheckinResultView({ result, tz, kioskName }: { result: CheckinRe
           aria-valuenow={result.daysLeft ?? 0}
           className={`h-3.5 overflow-hidden rounded-full ${valid ? 'bg-surface-2' : 'bg-bad-soft'}`}
         >
-          <div className={`h-full rounded-full ${result.status === 'due' ? 'bg-dot-warn' : 'bg-primary'}`} style={{ width: `${pct}%` }} />
+          <div className={`h-full rounded-full ${result.status === 'due' ? 'bg-dot-warn' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
         </div>
         {valid ? (
           <div className={`text-[15px] font-extrabold ${result.status === 'due' ? 'text-warn' : 'text-ok'}`}>
@@ -108,7 +108,7 @@ export function CheckinResultView({ result, tz, kioskName }: { result: CheckinRe
         )}
       </div>
 
-      <div className="border-line bg-surface flex items-center justify-between rounded-[22px] border p-[18px]">
+      <div className="bg-surface flex items-center justify-between rounded-[28px] p-[18px]">
         <span className="text-base font-bold">{m.phone.visits(formatMonth(monthKey(todayInTz(tz, new Date(result.at)))).split(' ')[0])}</span>
         <span className="text-[30px] font-extrabold">{result.visitsThisMonth}</span>
       </div>

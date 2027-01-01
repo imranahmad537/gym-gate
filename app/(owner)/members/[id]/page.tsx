@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CircleCheck, Clock, MessageCircle, Pencil, Phone, TriangleAlert } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { ButtonAnchor } from '@/components/ui/button';
+import { HERO_TONE, HeroCard } from '@/components/hero';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
 import { getPlans, requireGym, signPhoto } from '@/lib/data';
@@ -69,12 +70,12 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
   const tone =
     fee.status === 'active'
-      ? { box: 'bg-ok-soft text-ok', icon: CircleCheck, head: `${m.status.active} · ${m.member.daysLeft(fee.daysLeft ?? 0)}` }
+      ? { icon: CircleCheck, head: `${m.status.active} · ${m.member.daysLeft(fee.daysLeft ?? 0)}` }
       : fee.status === 'due'
-        ? { box: 'bg-warn-soft text-warn', icon: Clock, head: fee.daysLeft === 0 ? m.member.lastDay : m.status.due(fee.daysLeft ?? 0) }
+        ? { icon: Clock, head: fee.daysLeft === 0 ? m.member.lastDay : m.status.due(fee.daysLeft ?? 0) }
         : fee.status === 'overdue'
-          ? { box: 'bg-bad-soft text-bad', icon: TriangleAlert, head: m.status.overdueLong(fee.overdueDays ?? 0) }
-          : { box: 'bg-bad-soft text-bad', icon: TriangleAlert, head: m.status.none };
+          ? { icon: TriangleAlert, head: m.status.overdueLong(fee.overdueDays ?? 0) }
+          : { icon: TriangleAlert, head: m.status.none };
   const ToneIcon = tone.icon;
   const activePlans = plans.filter((p) => p.is_active || p.id === member.plan_id);
 
@@ -91,44 +92,46 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
       {archived && <p className="bg-surface-2 text-muted mb-3 rounded-xl px-3.5 py-3 text-sm font-bold">{m.member.archivedBanner}</p>}
 
-      <section className="flex items-center gap-4 pt-1">
-        <Avatar name={member.name} seed={member.member_no} photoUrl={photoUrl} size="lg" />
-        <div className="min-w-0">
-          <h1 className="text-2xl leading-tight font-extrabold">{member.name}</h1>
-          <div className="text-muted mt-1 text-sm font-semibold">{m.member.idJoined(member.member_no, formatDate(member.joined_on))}</div>
-          <a href={`tel:${member.phone}`} className="text-primary-ink inline-flex min-h-9 items-center gap-1.5 text-[15px] font-bold">
-            <Phone className="size-4" aria-hidden />
-            {displayPhone(member.phone)}
-          </a>
-        </div>
-      </section>
-
-      <section aria-label={m.form.plan} className={`mt-[18px] flex flex-col gap-2.5 rounded-[20px] p-[18px] ${tone.box}`}>
-        <div className="flex items-center gap-2 text-[15px] font-extrabold">
-          <ToneIcon className="size-5" aria-hidden />
-          {tone.head}
-        </div>
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <div className="text-[13px] font-bold">
-              {!plan
-                ? m.member.noPlan
-                : fee.status === 'overdue'
-                  ? m.member.planEnded(plan.name)
-                  : fee.status === 'none'
-                    ? plan.name
-                    : m.member.planValid(plan.name)}
-            </div>
-            <div className="text-2xl font-extrabold">{formatDate(member.valid_till)}</div>
+      <HeroCard className="mt-1 p-5">
+        <div className="flex items-center gap-4">
+          <Avatar name={member.name} seed={member.member_no} photoUrl={photoUrl} size="lg" className="ring-2 ring-white/25" />
+          <div className="min-w-0">
+            <h1 className="text-2xl leading-tight font-bold tracking-[-0.03em]">{member.name}</h1>
+            <div className="mt-1 text-sm font-medium text-white/75">{m.member.idJoined(member.member_no, formatDate(member.joined_on))}</div>
+            <a href={`tel:${member.phone}`} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-[#c4bbff]">
+              <Phone className="size-4" aria-hidden />
+              {displayPhone(member.phone)}
+            </a>
           </div>
-          {fee.status !== 'active' && plan && (
-            <div className="text-right">
-              <div className="text-[13px] font-bold">{m.member.amountDue}</div>
-              <div className="text-2xl font-extrabold">{formatRs(plan.price)}</div>
-            </div>
-          )}
         </div>
-      </section>
+
+        <div className="mt-4 flex flex-col items-start gap-4 border-t border-white/15 pt-4">
+          <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold ${HERO_TONE[fee.status].pill}`}>
+            <ToneIcon className="size-5" aria-hidden />
+            {tone.head}
+          </div>
+          <div className="flex w-full items-end justify-between gap-3">
+            <div>
+              <div className="text-[13px] font-medium text-white/75">
+                {!plan
+                  ? m.member.noPlan
+                  : fee.status === 'overdue'
+                    ? m.member.planEnded(plan.name)
+                    : fee.status === 'none'
+                      ? plan.name
+                      : m.member.planValid(plan.name)}
+              </div>
+              <div className="text-2xl font-extrabold">{formatDate(member.valid_till)}</div>
+            </div>
+            {fee.status !== 'active' && plan && (
+              <div className="text-right">
+                <div className="text-[13px] font-medium text-white/75">{m.member.amountDue}</div>
+                <div className="text-2xl font-extrabold">{formatRs(plan.price)}</div>
+              </div>
+            )}
+          </div>
+        </div>
+      </HeroCard>
 
       {!archived && (
         <section aria-label="Actions" className="mt-3.5 grid grid-cols-2 gap-2.5">
@@ -189,8 +192,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               <div
                 key={i}
                 aria-label={`${c.day} ${formatMonth(month)}${c.came ? `, ${m.member.came}` : ''}`}
-                className={`flex h-[38px] items-center justify-center rounded-[10px] text-[13px] font-bold ${
-                  c.future ? 'text-muted opacity-55' : c.came ? 'bg-primary text-on-primary' : 'bg-surface-2 text-muted'
+                className={`mx-auto flex size-[38px] items-center justify-center rounded-full text-[13px] font-bold ${
+                  c.future ? 'text-muted opacity-55' : c.came ? 'bg-accent text-[#111114]' : 'bg-surface-2 text-muted'
                 } ${c.today ? 'ring-ink ring-2 ring-inset' : ''}`}
               >
                 {c.day}
@@ -202,15 +205,15 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         </div>
         <div className="text-muted mt-3 flex gap-4 text-xs font-semibold">
           <span className="inline-flex items-center gap-1.5">
-            <span className="bg-primary size-3.5 rounded" />
+            <span className="bg-accent size-3.5 rounded-full" />
             {m.member.came}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="bg-surface-2 size-3.5 rounded" />
+            <span className="bg-surface-2 size-3.5 rounded-full" />
             {m.member.missed}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="ring-ink size-3.5 rounded ring-2 ring-inset" />
+            <span className="ring-ink size-3.5 rounded-full ring-2 ring-inset" />
             {m.member.today}
           </span>
         </div>

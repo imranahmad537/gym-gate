@@ -40,18 +40,18 @@ export function ManualCheckin({ members }: { members: Row[] }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="relative">
-        <Search className="text-muted pointer-events-none absolute top-[15px] left-3.5 size-[22px]" aria-hidden />
+        <Search className="text-muted pointer-events-none absolute top-[15px] left-4 size-[22px]" aria-hidden />
         <input
           type="search"
           aria-label={m.members.search}
           placeholder={m.members.searchPlaceholder}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="border-line bg-surface focus:border-primary h-[52px] w-full rounded-[14px] border-[1.5px] pr-3.5 pl-[46px] text-base font-semibold focus:outline-none"
+          className="border-line bg-surface focus:border-primary h-[52px] w-full rounded-full border-[1.5px] pr-4 pl-12 text-base font-semibold focus:outline-none"
         />
       </div>
       {rows.length > 0 && (
-        <ul className="border-line bg-surface overflow-hidden rounded-[20px] border">
+        <ul className="bg-surface overflow-hidden rounded-[28px]">
           {rows.map((x) => (
             <li key={x.id} className="border-line flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
               <Avatar name={x.name} seed={x.no} photoUrl={x.photoUrl} />

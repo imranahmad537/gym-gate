@@ -61,7 +61,7 @@ export function Toggle({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange?.(e.target.checked)}
-        className="accent-primary size-[26px] shrink-0 cursor-pointer"
+        className="bg-muted checked:bg-primary before:bg-surface checked:before:bg-accent relative h-8 w-[52px] shrink-0 cursor-pointer appearance-none rounded-full transition-colors before:absolute before:top-1 before:left-1 before:size-6 before:rounded-full before:transition-transform checked:before:translate-x-5 disabled:opacity-60"
       />
     </label>
   );

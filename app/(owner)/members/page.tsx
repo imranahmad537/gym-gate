@@ -86,10 +86,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       {!showArchived && (
         <Link
           href="/members/new"
-          className="bg-primary fixed right-4 bottom-[92px] z-30 inline-flex min-h-14 items-center gap-2 rounded-full pr-5 pl-4 text-base font-bold text-on-primary shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
+          aria-label={m.dashboard.addMember}
+          className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
         >
-          <Plus className="size-[22px]" strokeWidth={2.4} aria-hidden />
-          {m.dashboard.addMember}
+          <Plus className="size-7" strokeWidth={2.4} aria-hidden />
         </Link>
       )}
     </Page>

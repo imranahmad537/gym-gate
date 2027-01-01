@@ -47,7 +47,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="bg-surface fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[26px] p-0 md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-[24px]"
+      className="bg-surface fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[32px] p-0 md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-[32px]"
     >
       {open && (
         <div className="animate-sheet-up safe-bottom flex flex-col gap-4 px-4 pt-2.5 pb-5 md:px-6 md:pt-6">
@@ -64,7 +64,7 @@ export function Sheet({
                 type="button"
                 onClick={onClose}
                 aria-label={m.common.close}
-                className="bg-surface-2 flex size-12 shrink-0 items-center justify-center rounded-[14px]"
+                className="bg-surface-2 flex size-12 shrink-0 items-center justify-center rounded-full"
               >
                 <X className="size-5" aria-hidden />
               </button>

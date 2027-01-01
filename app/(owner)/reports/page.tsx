@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { HeroCard } from '@/components/hero';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
 import { getMembers, requireGym } from '@/lib/data';
@@ -54,18 +55,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <Page narrow>
       <header className="flex items-center justify-between gap-3 pt-4 pb-1 md:pt-6">
-        <h1 className="text-[26px] font-extrabold">{m.reports.title}</h1>
+        <h1 className="text-[30px] font-bold tracking-[-0.035em]">{m.reports.title}</h1>
         <a
           href={`/api/reports/csv?month=${month}`}
           download
-          className="border-line bg-surface text-primary-ink inline-flex min-h-12 items-center gap-1.5 rounded-[14px] border-[1.5px] px-3.5 text-[15px] font-extrabold"
+          className="border-line bg-surface text-primary-ink inline-flex min-h-12 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-[15px] font-bold"
         >
           <Download className="size-[18px]" aria-hidden />
           {m.reports.export}
         </a>
       </header>
 
-      <nav aria-label="Month" className="border-line bg-surface mt-3 flex h-14 items-center justify-between rounded-2xl border px-1">
+      <nav aria-label="Month" className="bg-surface mt-3 flex h-14 items-center justify-between rounded-[28px] px-1">
         <Link
           href={`/reports?month=${shiftMonth(month, -1)}`}
           aria-label={m.reports.prevMonth}
@@ -89,25 +90,25 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         )}
       </nav>
 
-      <section className="bg-primary mt-3.5 rounded-[20px] p-[18px] text-on-primary">
-        <div className="text-sm font-bold opacity-90">{m.reports.total}</div>
-        <div className="mt-1 text-[38px] leading-tight font-extrabold">{formatRs(total)}</div>
-        <div className="mt-1 text-sm font-semibold opacity-90">{m.reports.sub(payments.length)}</div>
-      </section>
+      <HeroCard className="mt-3 p-5">
+        <div className="text-[15px] font-semibold text-white/80">{m.reports.total}</div>
+        <div className="mt-2 text-[clamp(34px,11vw,48px)] leading-none font-bold tracking-[-0.045em] proportional-nums">{formatRs(total)}</div>
+        <div className="mt-2.5 text-sm font-medium text-white/75">{m.reports.sub(payments.length)}</div>
+      </HeroCard>
 
       <section className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <div className="border-line bg-surface rounded-[18px] border p-4">
+        <div className="bg-surface rounded-[28px] p-4">
           <div className="text-muted text-[13px] font-bold">{m.reports.newMembers}</div>
           <div className="mt-1 text-[30px] font-extrabold">{newRes.count ?? 0}</div>
         </div>
-        <div className="border-line bg-surface rounded-[18px] border p-4">
+        <div className="bg-surface rounded-[28px] p-4">
           <div className="text-muted text-[13px] font-bold">{m.reports.checkins}</div>
           <div className="mt-1 text-[30px] font-extrabold">{checkinsRes.count ?? 0}</div>
         </div>
-        <div className="bg-bad-soft text-bad col-span-2 rounded-[18px] p-4 md:col-span-1">
+        <div className="bg-surface col-span-2 rounded-[28px] p-4 md:col-span-1">
           <div className="text-[13px] font-bold">{m.reports.overdueAmount}</div>
-          <div className="mt-1.5 text-2xl font-extrabold">{formatRs(owingAmount)}</div>
-          <div className="text-xs font-bold">{m.reports.overdueNow(owing.length)}</div>
+          <div className="text-bad mt-1.5 text-2xl font-bold">{formatRs(owingAmount)}</div>
+          <div className="text-muted text-[13px] font-semibold">{m.reports.overdueNow(owing.length)}</div>
         </div>
       </section>
 
@@ -121,8 +122,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <span>{m.methods[x.method]}</span>
               <span>{formatRs(x.amount)}</span>
             </div>
-            <div className="bg-surface-2 mt-1.5 h-3 overflow-hidden rounded-md">
-              <div className="bg-primary h-full rounded-md" style={{ width: `${Math.round((x.amount / maxMethod) * 100)}%` }} />
+            <div className="bg-surface-2 mt-1.5 h-3 overflow-hidden rounded-full">
+              <div className="h-full rounded-full bg-linear-to-r from-[#b9aef8] to-[#fbe08a]" style={{ width: `${Math.round((x.amount / maxMethod) * 100)}%` }} />
             </div>
             <div className="text-muted mt-1 text-xs font-semibold">
               {m.reports.methodLine(total ? `${Math.round((x.amount / total) * 100)}%` : '0%', x.count)}
