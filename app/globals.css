@@ -198,6 +198,131 @@ input[type='search']::-webkit-search-cancel-button {
   animation: gg-sheet-up 220ms ease-out both;
 }
 
+/* Screen change: each block of the page rises in just after the one above it.
+   Forms only fade, because a moving parent would drag their fixed Save bar along. */
+@keyframes gg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes gg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.page-enter > * {
+  animation: gg-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.page-enter > form {
+  animation-name: gg-fade;
+}
+.page-enter > dialog {
+  animation: none;
+}
+.page-enter > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.page-enter > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.page-enter > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.page-enter > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+/* Charts fill up, the pass ring draws itself, the check-in tick pops. */
+@keyframes gg-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes gg-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes gg-ring {
+  from {
+    stroke-dasharray: 0 400;
+  }
+}
+
+@keyframes gg-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.animate-grow-y {
+  transform-origin: bottom;
+  animation: gg-grow-y 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms backwards;
+}
+
+.animate-grow-x {
+  transform-origin: left;
+  animation: gg-grow-x 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms backwards;
+}
+
+[dir='rtl'] .animate-grow-x {
+  transform-origin: right;
+}
+
+.animate-ring {
+  animation: gg-ring 900ms cubic-bezier(0.3, 0.7, 0.2, 1) 200ms backwards;
+}
+
+.animate-pop {
+  animation: gg-pop 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Sheets slide up from the edge on phones and settle in the centre on larger screens. */
+@keyframes gg-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes gg-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+dialog[open] {
+  animation: gg-sheet-in 340ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+dialog[open]::backdrop {
+  animation: gg-fade 240ms ease-out;
+}
+
+@media (min-width: 48rem) {
+  dialog[open] {
+    animation: gg-dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Cards that open something give a little when pressed. */
+.pressable {
+  transition: scale 160ms ease-out;
+}
+.pressable:active {
+  scale: 0.97;
+}
+
 .skeleton {
   background: var(--sf2);
   animation: gg-pulse 1.4s ease-in-out infinite;
@@ -206,8 +331,10 @@ input[type='search']::-webkit-search-cancel-button {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
 }

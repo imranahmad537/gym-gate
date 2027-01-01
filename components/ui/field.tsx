@@ -91,7 +91,7 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o)}
-            className={`min-h-12 rounded-full border-[1.5px] text-[15px] font-bold ${on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink'}`}
+            className={`min-h-12 rounded-full border-[1.5px] text-[15px] font-bold transition active:scale-[0.97] ${on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink'}`}
           >
             {render(o)}
           </button>

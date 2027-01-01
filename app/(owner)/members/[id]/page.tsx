@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CircleCheck, Clock, MessageCircle, Pencil, Phone, TriangleAlert } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { ButtonAnchor } from '@/components/ui/button';
+import { BackLink } from '@/components/back-link';
 import { HERO_TONE, HeroCard } from '@/components/hero';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
@@ -81,11 +82,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
   return (
     <Page narrow>
-      <header className="flex h-[60px] items-center justify-between md:pt-4">
-        <Link href="/members" className="text-primary-ink -ml-2 inline-flex min-h-12 items-center px-2 text-base font-bold">
-          ‹ {m.nav.members}
-        </Link>
-        <Link href={`/members/${id}/edit`} aria-label={m.common.edit} className="hover:bg-surface-2 flex size-12 items-center justify-center rounded-[14px]">
+      <header className="flex items-center justify-between pt-4 pb-3 md:pt-6">
+        <BackLink href="/members" label={m.nav.members} />
+        <Link href={`/members/${id}/edit`} aria-label={m.common.edit} className="bg-surface hover:bg-surface-2 flex size-12 items-center justify-center rounded-full">
           <Pencil className="size-5" aria-hidden />
         </Link>
       </header>

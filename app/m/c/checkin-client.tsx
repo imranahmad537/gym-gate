@@ -78,7 +78,7 @@ export function CheckinClient({ k, w, t }: { k: string; w: string; t: string }) 
   const gymName = 'gym' in view ? view.gym?.name : undefined;
 
   return (
-    <PhoneShell gymName={gymName}>
+    <PhoneShell gymName={gymName} back={view.status !== 'loading'}>
       {view.status === 'loading' && (
         <div role="status" className="flex flex-1 flex-col items-center justify-center gap-4 pb-24">
           <LoaderCircle className="text-primary-ink size-14 animate-spin" aria-hidden />

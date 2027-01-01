@@ -12,7 +12,7 @@ export default async function CheckinPage() {
   const members = await getMembers();
   return (
     <Page narrow>
-      <PageHeader title={m.checkinPage.title} />
+      <PageHeader title={m.checkinPage.title} back={{ href: '/', label: m.nav.home, mobileOnly: true }} />
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           <span className="bg-primary-soft text-primary-ink flex size-11 items-center justify-center rounded-xl">

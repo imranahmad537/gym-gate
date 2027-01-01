@@ -87,7 +87,7 @@ export function MembersList({ members, initialFilter, hideFilters }: { members: 
                 type="button"
                 aria-pressed={on}
                 onClick={() => setFilter(f)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-sm font-bold ${on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink'}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-sm font-bold transition active:scale-95 ${on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink'}`}
               >
                 {m.members.filters[f]}
                 <span className={`rounded-full px-[7px] py-0.5 text-xs ${on ? 'bg-on-primary/20 text-on-primary' : 'bg-surface-2 text-muted'}`}>{counts[f]}</span>
@@ -101,7 +101,7 @@ export function MembersList({ members, initialFilter, hideFilters }: { members: 
         <ul className="bg-surface md:bg-line overflow-hidden rounded-[28px] md:grid md:grid-cols-2 md:gap-px">
           {rows.map((x) => (
             <li key={x.id} className="border-line md:bg-surface border-b last:border-b-0 md:border-0 md:last:odd:col-span-2">
-              <Link href={`/members/${x.id}`} className="hover:bg-surface-2 flex min-h-12 items-center gap-3 px-3.5 py-3">
+              <Link href={`/members/${x.id}`} className="hover:bg-surface-2 active:bg-surface-2 flex min-h-12 transition-colors items-center gap-3 px-3.5 py-3">
                 <Avatar name={x.name} seed={x.no} photoUrl={x.photoUrl} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-bold">{x.name}</span>

@@ -56,8 +56,8 @@ export function MobileOverview({
               <div key={d.day} className="flex flex-col items-center gap-1.5">
                 <span className={`text-xs font-bold ${now ? 'text-white' : 'text-white/75'}`}>{d.value}</span>
                 <span
-                  className={`w-full rounded-full ${now ? 'bg-linear-to-t from-[#b9aef8] to-[#fbe08a]' : 'bg-white/20'}`}
-                  style={{ height: `${Math.max(10, Math.round((d.value / max) * 84))}px` }}
+                  className={`animate-grow-y w-full rounded-full ${now ? 'bg-linear-to-t from-[#b9aef8] to-[#fbe08a]' : 'bg-white/20'}`}
+                  style={{ height: `${Math.max(10, Math.round((d.value / max) * 84))}px`, animationDelay: `${150 + i * 45}ms` }}
                 />
                 <span className={`text-xs ${now ? 'font-bold text-white' : 'font-medium text-white/75'}`}>{d.label}</span>
               </div>
@@ -69,7 +69,7 @@ export function MobileOverview({
       <div className="grid grid-cols-2 gap-3">
         <Link
           href="/reports"
-          className="flex min-w-0 flex-col justify-between gap-5 rounded-[28px] bg-linear-to-br from-[#b9aef8] to-[#fbe08a] p-4 text-[#111114]"
+          className="pressable flex min-w-0 flex-col justify-between gap-5 rounded-[28px] bg-linear-to-br from-[#b9aef8] to-[#fbe08a] p-4 text-[#111114]"
         >
           <span className="flex items-start justify-between gap-2 text-sm font-bold">
             {m.dashboard.collected(monthShort)}
@@ -82,15 +82,15 @@ export function MobileOverview({
             <span className="text-[13px] font-semibold">{m.dashboard.payments(payments)}</span>
           </span>
         </Link>
-        <Link href="/members?filter=overdue" className="bg-surface flex min-w-0 flex-col justify-between gap-5 rounded-[28px] p-4">
+        <Link href="/members?filter=overdue" className="pressable bg-surface flex min-w-0 flex-col justify-between gap-5 rounded-[28px] p-4">
           <span className="flex items-start justify-between gap-2 text-sm font-bold">
             {m.dashboard.overdue}
             <ArrowUpRight className="text-muted size-5 shrink-0" aria-hidden />
           </span>
           <span>
-            <span className={`block text-[34px] leading-none proportional-nums font-bold tracking-[-0.04em] ${owing > 0 ? 'text-bad' : 'text-ok'}`}>{owing}</span>
+            <span className={`block text-[34px] leading-none proportional-nums font-bold tracking-[-0.04em] ${owing > 0 ? 'text-bad' : total > 0 ? 'text-ok' : ''}`}>{owing}</span>
             <span className="text-muted mt-1 block text-[13px] font-semibold">
-              {owing > 0 ? m.dashboard.pending(formatRs(owingAmount)) : m.dashboard.allPaid}
+              {owing > 0 ? m.dashboard.pending(formatRs(owingAmount)) : total > 0 ? m.dashboard.allPaid : m.members.emptyTitle}
             </span>
           </span>
         </Link>

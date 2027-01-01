@@ -33,14 +33,14 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-full flex-col items-center justify-center gap-[3px] text-xs ${active ? 'text-primary-ink font-extrabold' : 'text-muted font-bold'}`}
+                className={`flex h-full flex-col items-center justify-center gap-[3px] text-xs transition active:scale-90 ${active ? 'text-primary-ink font-extrabold' : 'text-muted font-bold'}`}
               >
                 {center ? (
                   <span className="bg-primary text-on-primary flex h-[30px] w-11 items-center justify-center rounded-[10px]">
                     <Icon className="size-[22px]" aria-hidden />
                   </span>
                 ) : (
-                  <span className={`flex h-[30px] items-center justify-center rounded-full ${active ? 'bg-primary-soft w-[52px]' : ''}`}>
+                  <span className={`flex h-[30px] items-center justify-center rounded-full transition-all duration-300 ${active ? 'bg-primary-soft w-[52px]' : 'w-7'}`}>
                     <Icon className="size-[22px]" aria-hidden />
                   </span>
                 )}
@@ -76,7 +76,7 @@ export function SideNav({ gymName }: { gymName: string }) {
                 <Link
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-base ${active ? 'bg-primary-soft text-primary-ink font-extrabold' : 'text-ink hover:bg-surface-2 font-bold'}`}
+                  className={`flex min-h-[52px] items-center gap-3 rounded-[14px] px-3.5 text-base transition-colors ${active ? 'bg-primary-soft text-primary-ink font-extrabold' : 'text-ink hover:bg-surface-2 font-bold'}`}
                 >
                   <Icon className="size-[22px]" aria-hidden />
                   {long}

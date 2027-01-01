@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { BackLink } from '@/components/back-link';
 import { HeroCard } from '@/components/hero';
 import { Card } from '@/components/ui/card';
 import { Page } from '@/components/page-header';
@@ -55,14 +56,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <Page narrow>
       <header className="flex items-center justify-between gap-3 pt-4 pb-1 md:pt-6">
-        <h1 className="text-[30px] font-bold tracking-[-0.035em]">{m.reports.title}</h1>
+        <BackLink href="/" label={m.nav.home} className="md:hidden" />
+        <h1 className="min-w-0 flex-1 text-[30px] font-bold tracking-[-0.035em]">{m.reports.title}</h1>
         <a
           href={`/api/reports/csv?month=${month}`}
           download
           className="border-line bg-surface text-primary-ink inline-flex min-h-12 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-[15px] font-bold"
         >
           <Download className="size-[18px]" aria-hidden />
-          {m.reports.export}
+          <span className="max-[380px]:sr-only">{m.reports.export}</span>
         </a>
       </header>
 
@@ -123,7 +125,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <span>{formatRs(x.amount)}</span>
             </div>
             <div className="bg-surface-2 mt-1.5 h-3 overflow-hidden rounded-full">
-              <div className="h-full rounded-full bg-linear-to-r from-[#b9aef8] to-[#fbe08a]" style={{ width: `${Math.round((x.amount / maxMethod) * 100)}%` }} />
+              <div className="animate-grow-x h-full rounded-full bg-linear-to-r from-[#b9aef8] to-[#fbe08a]" style={{ width: `${Math.round((x.amount / maxMethod) * 100)}%` }} />
             </div>
             <div className="text-muted mt-1 text-xs font-semibold">
               {m.reports.methodLine(total ? `${Math.round((x.amount / total) * 100)}%` : '0%', x.count)}

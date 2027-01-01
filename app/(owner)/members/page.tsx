@@ -37,6 +37,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title={showArchived ? m.members.archived : m.members.title}
         subtitle={m.members.total(list.length)}
+        back={showArchived ? { href: '/members', label: m.nav.members } : { href: '/', label: m.nav.home, mobileOnly: true }}
         action={
           <div className="hidden md:block">
             <ButtonLink href="/members/new" icon={<Plus className="size-5" aria-hidden />}>
@@ -70,7 +71,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       ) : (
         <MembersList members={list} initialFilter={showArchived ? 'all' : filter} hideFilters={showArchived} />
       )}
-      <div className="py-6 text-center">
+      <div className="pt-6 pb-20 text-center md:pb-6">
         {showArchived ? (
           <Link href="/members" className="text-primary-ink inline-flex min-h-11 items-center text-sm font-bold">
             {m.members.hideArchived}
@@ -87,7 +88,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         <Link
           href="/members/new"
           aria-label={m.dashboard.addMember}
-          className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
+          className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full transition active:scale-90 shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
         >
           <Plus className="size-7" strokeWidth={2.4} aria-hidden />
         </Link>

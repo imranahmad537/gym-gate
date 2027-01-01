@@ -4,7 +4,7 @@ import { m } from '@/messages';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
+    <main className="page-enter mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10">
       <HeroCard className="mb-3 flex items-center gap-3.5 p-5">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white/10">
           <LogoMark className="size-8" />

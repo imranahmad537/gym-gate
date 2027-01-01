@@ -98,7 +98,7 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-3 px-4 pb-8">
+      <div className="page-enter flex flex-col gap-3 px-4 pb-8">
         <PassCard pass={pass} gymName={gym.name} />
         <div className="bg-surface flex items-center gap-3.5 rounded-[28px] p-4">
           <span className="bg-accent flex size-12 shrink-0 items-center justify-center rounded-full text-[#111114]">

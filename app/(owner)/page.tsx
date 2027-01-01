@@ -237,7 +237,7 @@ export default async function DashboardPage() {
               <div key={d.day} className="flex h-full flex-col items-center justify-end gap-1.5">
                 <div className="text-xs font-extrabold">{d.value}</div>
                 <div
-                  className={`w-full rounded-t-lg rounded-b-sm ${i === 6 ? 'bg-primary' : 'bg-bar'}`}
+                  className={`animate-grow-y w-full rounded-t-lg rounded-b-sm ${i === 6 ? 'bg-primary' : 'bg-bar'}`}
                   style={{ height: `${Math.max(4, Math.round((d.value / weekMax) * 112))}px` }}
                 />
                 <div className="text-muted text-xs font-bold">{d.label}</div>
@@ -247,10 +247,12 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
+      {/* Room to scroll the last row clear of the add button. */}
+      <div aria-hidden className="h-14 md:hidden" />
       <Link
         href="/members/new"
         aria-label={m.dashboard.addMember}
-        className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
+        className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full transition active:scale-90 shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
       >
         <Plus className="size-7" strokeWidth={2.4} aria-hidden />
       </Link>

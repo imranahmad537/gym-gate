@@ -4,22 +4,27 @@ import { formatDate, formatMonth, formatTime, monthKey, todayInTz } from '@/lib/
 import { formatRs } from '@/lib/money';
 import { firstName } from '@/lib/whatsapp';
 import type { CheckinResult } from '@/lib/types';
+import { BackLink } from '@/components/back-link';
 import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
 
 export function PhoneShell({
   gymName,
   bare,
+  back,
   children,
 }: {
   gymName?: string | null;
   /** Leaves out the top bar when the screen shows the gym itself. */ bare?: boolean;
+  /** Shows an arrow back to the member's pass. */
+  back?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       {!bare && (
         <header className="flex h-16 shrink-0 items-center gap-2.5 px-5">
+          {back && <BackLink href="/m" label={m.phone.passTitle} className="-ml-1" />}
           <span className="bg-primary text-on-primary flex size-9 items-center justify-center rounded-[11px]">
             <LogoMark className="size-6" />
           </span>
@@ -47,7 +52,7 @@ export function StatusScreen({
   const toneCls = { ok: 'bg-ok-soft text-ok', warn: 'bg-warn-soft text-warn', bad: 'bg-bad-soft text-bad', neutral: 'bg-surface-2 text-muted' }[tone];
   return (
     <div className="flex flex-1 flex-col items-center gap-3.5 px-6 pt-10 pb-6 text-center">
-      <span className={`flex size-28 items-center justify-center rounded-full ${toneCls}`}>{icon}</span>
+      <span className={`animate-pop flex size-28 items-center justify-center rounded-full ${toneCls}`}>{icon}</span>
       <h1 className="text-[26px] leading-tight font-extrabold">{title}</h1>
       {body && <p className="text-muted text-[17px] leading-relaxed">{body}</p>}
       <div className="flex-1" />
@@ -66,9 +71,9 @@ export function CheckinResultView({ result, tz, kioskName }: { result: CheckinRe
   const pct = result.daysLeft != null && result.planDays ? Math.max(0, Math.min(100, Math.round((Math.max(result.daysLeft, 0.5) / result.planDays) * 100))) : 0;
 
   return (
-    <div className="flex flex-col gap-3 px-4 pb-6">
+    <div className="page-enter flex flex-col gap-3 px-4 pb-6">
       <div className={`flex flex-col items-center gap-3 rounded-[28px] px-5 pt-8 pb-7 text-center ${tone}`}>
-        <span className={`flex size-[108px] items-center justify-center rounded-full bg-white ${iconTone}`}>
+        <span className={`animate-pop flex size-[108px] items-center justify-center rounded-full bg-white ${iconTone}`}>
           <Icon className="size-16" strokeWidth={2.6} aria-hidden />
         </span>
         <h1 className="text-[28px] leading-tight font-extrabold">
@@ -94,7 +99,7 @@ export function CheckinResultView({ result, tz, kioskName }: { result: CheckinRe
           aria-valuenow={result.daysLeft ?? 0}
           className={`h-3.5 overflow-hidden rounded-full ${valid ? 'bg-surface-2' : 'bg-bad-soft'}`}
         >
-          <div className={`h-full rounded-full ${result.status === 'due' ? 'bg-dot-warn' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
+          <div className={`animate-grow-x h-full rounded-full ${result.status === 'due' ? 'bg-dot-warn' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
         </div>
         {valid ? (
           <div className={`text-[15px] font-extrabold ${result.status === 'due' ? 'text-warn' : 'text-ok'}`}>

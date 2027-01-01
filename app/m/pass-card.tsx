@@ -45,6 +45,7 @@ export function PassCard({ pass, gymName }: { pass: CheckinResult; gymName: stri
               stroke={tone.ring}
               strokeWidth="9"
               strokeLinecap="round"
+              className="animate-ring"
               strokeDasharray={`${share * LENGTH} ${LENGTH}`}
             />
           )}

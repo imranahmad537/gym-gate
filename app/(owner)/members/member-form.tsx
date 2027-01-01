@@ -167,7 +167,7 @@ export function MemberForm({
                   value={start}
                   max={addDays(today, 31)}
                   onChange={(e) => e.target.value && setStart(e.target.value)}
-                  className={`${inputClass} px-2.5 text-[15px] font-bold`}
+                  className={`${inputClass} px-2.5! text-[15px]! font-bold`}
                 />
               </div>
               <div>

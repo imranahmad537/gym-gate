@@ -186,7 +186,7 @@ function PaymentSheet({
             value={paidOn}
             max={today}
             onChange={(e) => e.target.value && setPaidOn(e.target.value)}
-            className={`${inputClass} min-h-[50px] px-2 text-[15px] font-bold`}
+            className={`${inputClass} min-h-[50px] px-2.5! text-[15px]! font-bold`}
           />
         </div>
         <div>

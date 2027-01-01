@@ -50,7 +50,7 @@ export function Sheet({
       className="bg-surface fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[32px] p-0 md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-[32px]"
     >
       {open && (
-        <div className="animate-sheet-up safe-bottom flex flex-col gap-4 px-4 pt-2.5 pb-5 md:px-6 md:pt-6">
+        <div className="safe-bottom flex flex-col gap-4 px-4 pt-2.5 pb-5 md:px-6 md:pt-6">
           <div aria-hidden className="bg-line mx-auto h-[5px] w-11 rounded-full md:hidden" />
           <div className="flex items-start justify-between gap-3">
             <div>

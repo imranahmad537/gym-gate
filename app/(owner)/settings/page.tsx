@@ -22,7 +22,7 @@ export default async function SettingsPage() {
 
   return (
     <Page narrow>
-      <PageHeader title={m.settings.title} />
+      <PageHeader title={m.settings.title} back={{ href: '/', label: m.nav.home, mobileOnly: true }} />
       <div className="flex flex-col gap-6 pb-6">
         <PlansSection
           plans={plans.map((p) => ({ id: p.id, name: p.name, days: p.duration_days, price: p.price, active: p.is_active, members: counts.get(p.id) ?? 0 }))}
