@@ -1,14 +1,16 @@
 import { headers } from 'next/headers';
 import { ScanLine, Smartphone } from 'lucide-react';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient, must } from '@/lib/supabase/server';
 import { lookupDevice } from '@/lib/device-auth';
-import { visitsThisMonth, loadMemberWithPlan } from '@/lib/checkin';
+import { loadMemberWithPlan } from '@/lib/checkin';
 import { buildCheckinResult } from '@/lib/checkin-result';
 import { signPhoto } from '@/lib/data';
-import { todayInTz } from '@/lib/dates';
+import { addDays, dateInTz, firstOfMonth, formatMonth, monthKey, startOfDay, todayInTz, weekdayShort } from '@/lib/dates';
+import { firstName } from '@/lib/whatsapp';
 import { m } from '@/messages';
 import type { Gym } from '@/lib/types';
-import { CheckinResultView, PhoneShell, StatusScreen } from './ui';
+import { PassCard, VisitsCard } from './pass-card';
+import { PhoneShell, StatusScreen } from './ui';
 import { RequestSwitchButton } from './request-button';
 
 export const dynamic = 'force-dynamic';
@@ -49,8 +51,20 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
     );
   }
   const { member, plan } = loaded;
-  const [visits, photoUrl] = await Promise.all([visitsThisMonth(admin, gym, member.id), signPhoto(member.photo_path, 15 * 60)]);
   const today = todayInTz(gym.timezone);
+  const monthStart = firstOfMonth(monthKey(today));
+  const weekStart = addDays(today, -6);
+  const since = weekStart < monthStart ? weekStart : monthStart;
+  const [checkins, photoUrl] = await Promise.all([
+    admin.from('checkins').select('checked_at').eq('member_id', member.id).gte('checked_at', startOfDay(since, gym.timezone).toISOString()),
+    signPhoto(member.photo_path, 15 * 60),
+  ]);
+  const visitDates = ((must(checkins).data ?? []) as { checked_at: string }[]).map((c) => dateInTz(c.checked_at, gym.timezone));
+  const came = new Set(visitDates);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(weekStart, i);
+    return { date, label: weekdayShort(date), came: came.has(date), today: date === today };
+  });
   const pass = buildCheckinResult({
     checkinId: 'pass',
     member: {
@@ -63,7 +77,7 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
       planPrice: plan?.price ?? null,
       planDays: plan?.duration_days ?? null,
     },
-    visitsThisMonth: visits,
+    visitsThisMonth: visitDates.filter((d) => d >= monthStart).length,
     method: 'phone',
     at: new Date().toISOString(),
     today,
@@ -72,7 +86,8 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
   const ios = /iPhone|iPad/i.test(ua);
 
   return (
-    <PhoneShell gymName={gym.name}>
+    <PhoneShell gymName={gym.name} bare>
+      <h1 className="px-5 pt-6 pb-4 text-[30px] leading-tight font-bold tracking-[-0.035em]">{m.phone.hello(firstName(member.name))}</h1>
       {activated === '1' && (
         <div className="bg-ok-soft text-ok mx-4 mb-4 flex flex-col gap-2 rounded-[22px] p-[18px]">
           <div className="text-xl font-extrabold">{m.phone.activatedTitle}</div>
@@ -83,16 +98,19 @@ export default async function PassPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
-      <div className="border-line bg-surface mx-4 mb-3 flex items-center gap-3 rounded-[22px] border p-4">
-        <span className="bg-primary-soft text-primary-ink flex size-11 shrink-0 items-center justify-center rounded-xl">
-          <ScanLine className="size-6" aria-hidden />
-        </span>
-        <div>
-          <div className="text-base font-extrabold">{m.phone.passTitle}</div>
-          <div className="text-muted text-sm">{m.phone.howTo}</div>
+      <div className="flex flex-col gap-3 px-4 pb-8">
+        <PassCard pass={pass} gymName={gym.name} />
+        <div className="bg-surface flex items-center gap-3.5 rounded-[28px] p-4">
+          <span className="bg-accent flex size-12 shrink-0 items-center justify-center rounded-full text-[#111114]">
+            <ScanLine className="size-6" aria-hidden />
+          </span>
+          <div>
+            <div className="text-base font-bold">{m.phone.howToTitle}</div>
+            <div className="text-muted text-sm leading-snug">{m.phone.howTo}</div>
+          </div>
         </div>
+        <VisitsCard month={formatMonth(monthKey(today)).split(' ')[0]} visits={pass.visitsThisMonth} days={week} />
       </div>
-      <CheckinResultView result={pass} tz={gym.timezone} compact />
     </PhoneShell>
   );
 }

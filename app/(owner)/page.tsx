@@ -14,6 +14,7 @@ import { compareByUrgency, isValid, owes, type FeeStatus } from '@/lib/status';
 import { reminderLink } from '@/lib/whatsapp';
 import { LogoMark } from '@/components/logo';
 import { m } from '@/messages';
+import { MobileOverview } from './mobile-overview';
 import type { CheckinMethod } from '@/lib/types';
 
 export default async function DashboardPage() {
@@ -56,16 +57,18 @@ export default async function DashboardPage() {
   const weekTotal = week.reduce((s, d) => s + d.value, 0);
   const requests = (requestsRes.data ?? []) as { id: string; member_id: string }[];
   const shownOwing = owing.slice(0, 5);
+  const monthShort = formatMonth(month).split(' ')[0].slice(0, 3);
+  const lastAt = feed[0] ? formatTime(feed[0].checked_at, tz) : null;
 
   return (
     <Page>
       <header className="flex items-center justify-between gap-3 pt-4 pb-2 md:pt-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="bg-primary flex size-10 shrink-0 items-center justify-center rounded-xl text-on-primary md:hidden">
-            <LogoMark className="size-[26px]" />
+          <span className="bg-primary flex size-12 shrink-0 items-center justify-center rounded-full text-on-primary md:hidden">
+            <LogoMark className="size-7" />
           </span>
           <div className="min-w-0">
-            <h1 className="truncate text-[17px] leading-tight font-extrabold md:text-[26px]">
+            <h1 className="truncate text-[22px] leading-tight font-bold md:text-[26px] md:font-extrabold">
               <span className="md:hidden">{gym.name}</span>
               <span className="hidden md:inline">{m.nav.dashboard}</span>
             </h1>
@@ -79,11 +82,24 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <section aria-label="Today at a glance" className="grid grid-cols-2 gap-3 pt-2 lg:grid-cols-4">
+      <MobileOverview
+        todayCount={todayCount}
+        lastAt={lastAt}
+        week={week}
+        active={active.length}
+        total={members.length}
+        monthShort={monthShort}
+        collected={collected}
+        payments={paymentsCount}
+        owing={owing.length}
+        owingAmount={owingAmount}
+      />
+
+      <section aria-label={m.dashboard.glance} className="hidden grid-cols-2 gap-3 pt-2 md:grid lg:grid-cols-4">
         <div className="border-line bg-surface flex flex-col gap-1.5 rounded-[18px] border p-4">
           <div className="text-muted text-[13px] font-semibold">{m.dashboard.todayCheckins}</div>
           <div className="text-[34px] leading-none font-extrabold">{todayCount}</div>
-          <div className="text-muted text-xs">{feed[0] ? m.dashboard.lastAt(formatTime(feed[0].checked_at, tz)) : m.dashboard.noneYet}</div>
+          <div className="text-muted text-xs">{lastAt ? m.dashboard.lastAt(lastAt) : m.dashboard.noneYet}</div>
         </div>
         <div className="border-line bg-surface flex flex-col gap-1.5 rounded-[18px] border p-4">
           <div className="text-muted text-[13px] font-semibold">{m.dashboard.active}</div>
@@ -96,7 +112,7 @@ export default async function DashboardPage() {
           <div className="text-xs font-semibold">{m.dashboard.pending(formatRs(owingAmount))}</div>
         </Link>
         <Link href="/reports" className="bg-primary flex flex-col gap-1.5 rounded-[18px] p-4 text-on-primary">
-          <div className="text-[13px] font-semibold opacity-90">{m.dashboard.collected(formatMonth(month).split(' ')[0].slice(0, 3))}</div>
+          <div className="text-[13px] font-semibold opacity-90">{m.dashboard.collected(monthShort)}</div>
           <div className="text-[26px] leading-tight font-extrabold">{formatRs(collected)}</div>
           <div className="text-xs opacity-90">{m.dashboard.payments(paymentsCount)}</div>
         </Link>
@@ -209,7 +225,7 @@ export default async function DashboardPage() {
           {todayCount > feed.length && <div className="border-line text-muted border-t px-4 py-3 text-[13px]">+{todayCount - feed.length}</div>}
         </Card>
 
-        <Card aria-labelledby="ch-h" className="p-4">
+        <Card aria-labelledby="ch-h" className="hidden p-4 md:block">
           <div className="flex items-baseline justify-between">
             <h2 id="ch-h" className="text-lg font-extrabold">
               {m.dashboard.last7}
@@ -233,10 +249,10 @@ export default async function DashboardPage() {
 
       <Link
         href="/members/new"
-        className="bg-primary fixed right-4 bottom-[92px] z-30 inline-flex min-h-14 items-center gap-2 rounded-full pr-5 pl-4 text-base font-bold text-on-primary shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
+        aria-label={m.dashboard.addMember}
+        className="bg-primary text-on-primary fixed right-4 bottom-[92px] z-30 flex size-[60px] items-center justify-center rounded-full shadow-[0_10px_24px_rgba(17,17,20,0.28)] md:hidden"
       >
-        <Plus className="size-[22px]" strokeWidth={2.4} aria-hidden />
-        {m.dashboard.addMember}
+        <Plus className="size-7" strokeWidth={2.4} aria-hidden />
       </Link>
     </Page>
   );

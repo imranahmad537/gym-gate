@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { RETURNING_COOKIE } from '@/lib/cookies';
+import { DEVICE_COOKIE, RETURNING_COOKIE } from '@/lib/cookies';
 import { safeNext } from '@/lib/safe-next';
 
 // Routes members and the kiosk tablet use. They never need an owner session,
@@ -44,6 +44,12 @@ export async function proxy(request: NextRequest) {
     }
     // First visit from this browser: start with account creation. Returning owners get Sign in.
     const target = request.nextUrl.clone();
+    // A member who installed the app opens it at "/": show their pass, not the owner's sign-up.
+    if (pathname === '/' && request.cookies.has(DEVICE_COOKIE) && !request.cookies.has(RETURNING_COOKIE)) {
+      target.pathname = '/m';
+      target.search = '';
+      return NextResponse.redirect(target);
+    }
     target.pathname = request.cookies.has(RETURNING_COOKIE) ? '/login' : '/signup';
     target.search = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(target);
